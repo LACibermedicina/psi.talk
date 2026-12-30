@@ -6,5 +6,5 @@ nomes = 'SEG,FALTAS,extrairLocal,faltando,exemplo,seguranca'
 sim = '(()=>{/* API simulada: mesmas regras do servidor, sem IA e sem rede */\n' + puro('src/psiLogic.js') + '\nconst PP=(()=>{' + puro('src/psiPensar.js') + '\nreturn{' + nomes + '}})();\n' + rd('scripts/demo/simulacao.js') + '})();'
 mod = [rd('public/' + p) for p in ('voxel.js', 'psi.js', 'leve.js', 'psitalk.js')] + [rd('scripts/demo/guia.js')]
 s = lambda x: '<script>' + x + '</script>'
-h = rd('scripts/demo/base.html').replace('<!--SIM-->', s(sim)).replace('<!--MOD-->', ''.join(map(s, mod)))
+h = rd('scripts/demo/base.html').replace('<!--HELP-->', rd('public/help.js')).replace('<!--SIM-->', s(sim)).replace('<!--MOD-->', ''.join(map(s, mod)))
 (R / 'demo/index.html').write_text(h); print(len(h) // 1024, 'KB')

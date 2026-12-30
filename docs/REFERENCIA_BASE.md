@@ -70,7 +70,7 @@ Alternativa sem tela: `node src/setup.js config/usuarios.json` (veja `config/usu
 
 ## Ajuda, mapa, anotações, calendário e painel (v2)
 
-- **Ajuda e guia:** o botão **?** no topo do menu (ou Alt+G) abre um guia que **destaca a área explicada** (o resto da tela fica com overlay e desfoque; a área em foco continua clicável) e mostra o texto junto dela. **Dois cliques fora da caixa** (ou Esc, ou ×) fecham o guia; ele reabre pelo mesmo botão. No HTML de exemplo o botão flutuante “Ajuda” faz o mesmo. Código em `public/help.js`.
+- **Ajuda:** o botão **?** (ou Alt+G) explica os itens da tela atual em balões com seta. Nada abre sozinho; clicar fora fecha.
 - **Menu como caixa de e-mail:** tópicos em blocos coloridos recolhíveis (Agenda e atendimento, Financeiro, Administração, Acompanhamento, Análise, Preferências, Sessão), cada função com **ícone** e contador; “Recolher/Expandir tudo”.
 - **Pacientes online:** bolinha verde/cinza nos contatos e nos cards do painel, resumo “N pacientes online agora” e filtro “Só online”. “Online” = ter uma conexão WebSocket aberta com o servidor (`src/presence.js`, vale para uma instância; atualiza a cada 30 s).
 - **Mapa de relações:** cada função tem cor (médico, fisio, enfermagem…) e cada vínculo tem tipo de linha diferente, com **legenda** (clique para ocultar). O nome mostra a **função antes** (“Médico · Ana”, “Paciente · Maria”). Clicar em um item abre o **detalhe** (dados, tarefas abertas, ligações) e permite **salvar nas anotações**.

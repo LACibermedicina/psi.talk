@@ -9,6 +9,11 @@
 | Administrador | Credenciais, modo, consumo e acesso por médico. Sem conteúdo clínico |
 | Cuidador e recepção | Sem acesso ao conteúdo |
 
+## Uma pessoa, uma tela
+O início mostra a caixa central, as pessoas (quem precisa de atenção vem primeiro) e o dia. As demais funções ficam em **Mais**.
+
+Ao tocar numa pessoa, a cena diz o próximo passo: avaliação de segurança pendente, plano que falta, escala com mais de duas semanas ou, se está em dia, contar o caso. Escalas, avaliação de segurança e plano ficam nessa mesma tela, com um só **Salvar tudo**. O próximo passo é um lembrete por regras fixas; não calcula risco. Conversa e prontuário voltam sempre para a tela da pessoa.
+
 ## Do relato à conduta
 1. O médico fala ou digita, e confirma a cada caso que pode usar a IA.
 2. Nomes, telefones, documentos e e-mails são retirados antes do envio. A retirada é automática e pode falhar.
@@ -48,6 +53,7 @@ O app abre no modo leve: uma tela com todas as funções do perfil em ícones 3D
 - **Visão completa** volta ao desktop de antes; o ícone **Modo leve** traz de volta. A escolha fica no navegador.
 - Funções novas registradas em `HOME_APPS` aparecem sozinhas (com um cubo, se não houver desenho próprio).
 - **Acesso fácil:** texto maior (3 tamanhos), alto contraste, parar animações e ouvir a tela (voz do navegador). O sistema também respeita "reduzir movimento" do aparelho.
+- **Ajuda:** o botão **?** explica a tela atual em balões com seta, um item por vez. Só abre quando pedida e fecha com um toque fora (ou Esc). Atalho: Alt+G. Os textos ficam em `public/help.js`.
 - Teclado: Tab, setas entre ícones e Enter.
 - Ícones de risco, plano de segurança e ajuda não têm rosto nem animação, de propósito.
 - Demonstração: `python3 scripts/demo-mental.py` atualiza `demo/index.html`, servido em `/demo`.

@@ -3407,119 +3407,134 @@ window.I18N_DICT = {
   const start = () => { ui(); apply(document.body); mo.observe(document.body, { childList: true, subtree: true }); };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
-</script><script>/* Ajuda e guia passo a passo.
-   - Evidencia a área explicada: o resto da tela fica com overlay e desfoque; a área em foco continua clicável.
-   - O descritivo aparece junto da área em foco. Dois cliques fora da caixa (e fora da área em foco) fecham o guia.
-   - Reabre pelo botão de ajuda (?) do menu, pelo botão flutuante ou com Alt+G.
-   Usado pelo app instalado (HELP.runApp) e pelo HTML de demonstração (HELP.run com os passos da demonstração). */
+</script><script>/* Ajuda em balões de quadrinhos.
+   - Só aparece quando a pessoa pede: botão "?", ícone Guia ou Alt+G. Nada abre sozinho.
+   - Um balão por vez, com a seta apontando para o item em evidência na tela em que a pessoa está.
+   - Qualquer clique fora do balão fecha. Se o clique for no item em evidência, ele também funciona.
+   Os passos são escolhidos pelo que está visível: a lista P cobre todas as telas. */
 (function () {
   'use strict';
   const E = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const css = document.createElement('style');
-  css.textContent = `.hp{position:fixed;z-index:68;background:rgba(8,15,24,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);cursor:pointer}.hp.nob{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(8,15,24,.38)}
-#hring{position:fixed;z-index:69;pointer-events:none;border-radius:12px;border:2px solid #7fe3ff;box-shadow:0 0 0 3px rgba(127,227,255,.25),0 0 22px 4px rgba(127,227,255,.55);animation:hpulse 1.8s ease-in-out infinite}
-@keyframes hpulse{50%{box-shadow:0 0 0 6px rgba(127,227,255,.12),0 0 30px 8px rgba(127,227,255,.35)}}
-#hbox{position:fixed;z-index:70;width:min(380px,calc(100vw - 24px));background:#0e1621;color:#e8f1f4;border:1px solid #5eb5f7aa;border-radius:16px;box-shadow:0 12px 40px #000a;font:14px/1.45 Inter,system-ui,sans-serif}
-#hbox .th{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer}#hbox .th b{flex:1}
-#hbox button{font:inherit;color:inherit;border:1px solid #ffffff44;background:#ffffff14;border-radius:10px;padding:6px 12px;cursor:pointer;min-height:36px}
-#hbox button.pri{background:#1f88c0;border-color:#5eb5f7;font-weight:600}#hbox button:disabled{opacity:.4;cursor:default}
-#hbox .bd{padding:0 14px 12px;max-height:52vh;overflow:auto}#hbox h2{font-size:16px;margin:2px 0 6px}#hbox .why{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fd0ff}
-#hbox ul{margin:6px 0;padding-left:18px;color:#cfe3ea}#hbox .pg{height:4px;background:#ffffff22;border-radius:2px;margin:0 14px 8px}#hbox .pg i{display:block;height:100%;background:#4bab9d;border-radius:2px;transition:width .4s}
-#hbox .nv{display:flex;gap:8px;padding:0 14px 12px;flex-wrap:wrap}#hbox .nv .sp{flex:1}#hbox select{width:100%;margin:0 0 8px;padding:6px;border-radius:8px;background:#17212b;color:#fff;border:1px solid #ffffff33}
-#hbox .hint{margin:0 14px 10px;padding:7px 10px;border-radius:10px;background:#f1c40f22;border:1px solid #f1c40f88;color:#ffe9a6;font-size:13px}
-#hbox :focus-visible,#helpfab:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
-#helpfab{position:fixed;right:16px;bottom:16px;z-index:60;display:none;align-items:center;gap:8px;font:600 14px Inter,system-ui,sans-serif;color:#fff;background:#1f88c0;border:1px solid #5eb5f7;border-radius:99px;padding:10px 16px;cursor:pointer;box-shadow:0 6px 20px #0006}
-@media (prefers-reduced-motion:reduce){#hring{animation:none}#hbox .pg i{transition:none}}`;
+  css.textContent = `.hp{position:fixed;z-index:200005;background:transparent;cursor:pointer}
+#hring{position:fixed;z-index:200004;pointer-events:none;border-radius:16px;border:3px solid #ffcb45;box-shadow:0 0 0 3px #14202b,0 0 0 200vmax rgba(8,15,24,.5)}
+#htail{position:fixed;inset:0;width:100%;height:100%;z-index:200013;pointer-events:none;overflow:visible}#htail path{fill:#fffdf4;stroke:#14202b;stroke-width:3;stroke-linejoin:round}
+#hbox{position:fixed;z-index:200012;box-sizing:border-box;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fffdf4 radial-gradient(#ffcb4540 1.3px,transparent 1.500px) 0 0/9px 9px;color:#14202b;border:3px solid #14202b;border-radius:26px;box-shadow:6px 6px 0 #14202b;padding:16px 18px 14px;font:16px/1.45 Inter,system-ui,sans-serif}
+#hbox[hidden],#htail[hidden],#hring[hidden],.hp[hidden]{display:none}#hbox.pop{animation:hpop .24s cubic-bezier(.3,1.5,.6,1)}@keyframes hpop{from{transform:scale(.86);opacity:0}}
+#hbox h2{font-size:18px;line-height:1.25;margin:0 0 4px;font-weight:800;padding-right:40px;color:inherit}#hbox p{margin:0}
+#hbox .hx{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:inherit;font-size:24px;line-height:1;padding:0;border-radius:50%;cursor:pointer}
+#hbox .hn{display:flex;align-items:center;gap:8px;margin-top:12px}#hbox .hn span{flex:1;font-size:14px;color:#4a5661}
+#hbox .hn button{font:700 15px Inter,system-ui,sans-serif;min-height:44px;padding:6px 16px;border:2.500px solid #14202b;border-radius:14px;background:#fff;color:#14202b;cursor:pointer}#hbox .hn .pri{background:#ffcb45}
+#hbox :focus-visible{outline:3px solid #0b4f8a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#hbox.pop{animation:none}}[data-lvs] #hbox.pop{animation:none}`;
   document.head.append(css);
-  const panes = [0, 1, 2, 3].map(() => { const d = document.createElement('div'); d.className = 'hp'; d.hidden = true; d.setAttribute('aria-hidden', 'true'); document.body.append(d); return d; });
-  const ring = document.createElement('div'); ring.id = 'hring'; ring.hidden = true; document.body.append(ring);
-  const box = document.createElement('div'); box.id = 'hbox'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Guia passo a passo'); document.body.append(box);
-  const fab = document.createElement('button'); fab.id = 'helpfab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Abrir a ajuda e o guia passo a passo');
-  fab.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1-1.5 2M12 17v.5"/></svg><span>Ajuda</span>'; document.body.append(fab);
+  const mk = (tag, id) => { const d = document.createElement(tag); if (id) d.id = id; d.hidden = true; document.body.append(d); return d; };
+  const panes = [0, 1, 2, 3].map(() => { const d = mk('div'); d.className = 'hp'; d.setAttribute('aria-hidden', 'true'); return d; }), ring = mk('div', 'hring'), box = mk('div', 'hbox');
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'hbt');
+  const NS = 'http://www.w3.org/2000/svg', tail = document.createElementNS(NS, 'svg'), tp = document.createElementNS(NS, 'path'); tail.id = 'htail'; tail.setAttribute('aria-hidden', 'true'); tail.setAttribute('hidden', ''); tail.append(tp); document.body.append(tail);
 
-  let cfg = null, i = 0, open = true, shown = false, side = 'l', outside = 0, outT = 0, raf = 0, lastKey = '';
-  const pad = 8, qs = s => { try { return document.querySelector(s); } catch { return null; } };
-  function target(s) {
-    if (!s) return null; const list = Array.isArray(s) ? s : [s];
-    for (const x of list) { const el = typeof x === 'function' ? x() : qs(x); if (!el) continue; const r = el.getBoundingClientRect(); if (r.width > 8 && r.height > 8 && getComputedStyle(el).visibility !== 'hidden') return el; }
-    return null;
+  const role = () => typeof S !== 'undefined' && S.me ? S.me.role : '', pac = () => role() === 'paciente', V = () => typeof S === 'undefined' ? '' : (S.me ? S.me.id : '') + '|' + S.view + '|' + (S.room || '') + '|' + (window.PSI ? PSI.state.tab : '') + '|' + (S.view === 'psitalk' && window.PSITALK ? PSITALK.state.st : '');
+  const lv = k => `.lvh [data-a=lvpsi][data-p=${k}]`;
+  // [seletor, título, explicação]. A ordem é a dos passos.
+  const P = [
+    ['.login form', 'Entrar', 'Use o seu usuário ou e-mail e a senha.'],
+    ['.ql', 'Escolha um papel', 'Na demonstração não há senha. Entre como médica, paciente ou administrador e veja a tela de cada um.'],
+    ['#psihelp', 'Ajuda agora', 'Funciona sem entrar na conta. Mostra 192 e 188 na hora.'],
+    ['.tpf', () => pac() ? 'Conte como você está' : 'Conte aqui', () => pac() ? 'Escreva do seu jeito. Nada é enviado antes de você escolher.' : 'Escreva o caso ou o que quer abrir, como “agenda” ou “prontuário da Sofia”.'],
+    ['.tpf .mic', 'Prefere falar?', 'Toque, fale e toque de novo para parar. O texto aparece na caixa para você conferir.'],
+    ['.tph .tpk', 'Exemplo', 'Preenche a caixa com um caso fictício para você testar.'],
+    ['.lvh [data-a=psicare]', 'As pessoas primeiro', 'Um toque abre tudo da pessoa, já com o próximo passo. Quem precisa de atenção vem na frente.'],
+    [lv('phq9'), 'Como estou', 'Nove perguntas, uma por tela. Leva cerca de dois minutos.'],
+    [lv('ajuda'), 'Ajuda agora', 'Telefones de emergência e o seu plano para momentos difíceis, juntos.'],
+    ['[data-a=lvmais]', 'Mais', 'As outras funções ficam guardadas aqui.'],
+    // psi.talk
+    ['.tps .tpa', 'Segurança', 'Este aviso vem de regras fixas, não da IA. Resolva antes de seguir.'],
+    ['.tps .tpw .tpo', 'Uma pergunta por vez', 'Toque na resposta. Se não souber, use Pular.'],
+    ['.tpv', 'O que eu entendi', 'Confira cada campo. Toque para corrigir ou completar.'],
+    ['[data-a=tppensar]', 'Pensar no caso', 'Gera um rascunho e uma segunda leitura. O custo em créditos está no botão.'],
+    ['.tpq', 'Cartas do rascunho', 'Deslize para o lado. Toque só no que você vai adotar.'],
+    ['.tpn', 'Passar as cartas', 'As setas fazem o mesmo que deslizar.'],
+    ['[data-a=tpfim]', 'Montar a conduta', 'Leva o que você marcou para um texto que você pode editar.'],
+    ['#tpco', 'Seu texto', 'Edite à vontade. Só isto será registrado.'],
+    ['#tpdi', 'Diretriz', 'Informe a fonte que sustenta a conduta.'],
+    ['[data-a=tpreg]', 'Registrar', 'Guarda a conduta no prontuário, com data e autor.'],
+    ['.tpg', 'Pacotes de créditos', 'Toque em um pacote para comprar.'],
+    ['.tps [data-a=tpcar]', 'Seu saldo', 'Mostra quantos créditos restam. Toque para comprar.'],
+    // telas de saúde mental
+    ['.cnb', 'Próximo passo', 'Eu olho escalas, avaliações e plano e digo o que falta.'],
+    ['#psiseg', 'Segurança', 'Avaliação e plano num só lugar. Um botão salva tudo. A prioridade é decisão sua.'],
+    ['.cne', 'Escalas', 'O gráfico mostra a evolução. Aplicar leva a uma pergunta por tela.'],
+    ['.cnn.c', 'Mais sobre a pessoa', 'Técnicas, rede e registros abrem aqui mesmo.'],
+    ['#psi-pid', 'Paciente', 'Tudo nesta tela é desta pessoa. Troque aqui.'],
+    ['.psi .lvp', 'Progresso', 'Quanto já foi respondido.'],
+    ['.psi .lvg.two', 'Escolha uma resposta', 'Um toque responde e passa para a próxima. Dá para voltar e revisar antes de enviar.'],
+    ['.psi :not(.cne)>[data-a=psiscale]:not(.cnp)', 'Aplicar a escala', 'Uma pergunta por tela. O resultado entra no gráfico.'],
+    ['.psi label.ck', 'O que está presente', 'Pergunte com calma e marque o que ouvir.'],
+    ['.psi .psil', 'Prioridade', 'A decisão é sua. Cada opção diz o próximo passo.'],
+    ['.psi .lvg.three', 'Toque para abrir', 'Cada ícone abre uma parte logo abaixo.'],
+    ['.psi [data-a=psiopen]', 'Lista por prioridade', 'Quem precisa de atenção vem primeiro. Toque para abrir.'],
+    // conversa e demais telas
+    ['#lvf', 'Buscar', 'Digite parte do nome.'],
+    ['.lvh [data-a=lvpeer]', 'Escolha a pessoa', 'Toque para abrir.'],
+    ['.chat .msgs', 'Conversa', 'As mensagens desta pessoa ficam aqui.'],
+    ['.chat .in textarea,.chat .in input,.chat [placeholder^=Enviar]', 'Escrever', 'Digite e envie. Os botões ao lado anexam e gravam.'],
+    ['[data-a=lvz]', 'Tamanho do texto', 'Três tamanhos. Toque para alternar.'],
+    ['[data-a=lvct]', 'Alto contraste', 'Cores mais fortes para ler melhor.'],
+    // visão completa
+    ['html:not([data-lv]) .rail', 'Seções', 'Cada ícone abre um grupo do menu.'],
+    ['html:not([data-lv]) aside.list', 'Menu', 'Pessoas, grupos e funções. Toque num título para recolher.'],
+    ['html:not([data-lv]) aside.panel', 'Painel', 'Tarefas, calendário e resumo do paciente em foco.'],
+    // cabeçalho
+    ['.lvb[data-a=lvsay]', 'Ouvir', 'Lê a tela em voz alta.'],
+    ['.lvb[data-a=lvacc]', 'Acessibilidade', 'Texto maior, alto contraste e parar animações.'],
+    ['.lvb[data-a=lvhome],.lvb[data-a=lvback]', 'Voltar', 'Volta sem perder o que foi registrado.']
+  ];
+  let steps = null, i = 0, shown = false, raf = 0, key = '', from = null;
+  const vis = el => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); return r.width > 8 && r.height > 8 && getComputedStyle(el).visibility !== 'hidden'; };
+  const find = s => { try { return [...document.querySelectorAll(s)].find(vis) || null; } catch { return null; } };
+  const txt = x => typeof x === 'function' ? x() : x;
+  function daTela() {
+    const l = P.filter(p => find(p[0])).map(([sel, t, x]) => ({ sel, t: txt(t), x: txt(x) })), h = find('.chat .tb h2'), d = typeof S !== 'undefined' && typeof HDESC !== 'undefined' && HDESC[S.view];
+    if (h && d && !['psi', 'psitalk', 'chat'].includes(S.view)) l.unshift({ sel: '.chat .tb h2', t: h.textContent.trim(), x: d + '.' });
+    return l;
   }
-  function paneRects(r) {
-    const W = innerWidth, H = innerHeight; if (!r) return [[0, 0, W, H], null, null, null];
-    const x1 = Math.max(0, r.left - pad), y1 = Math.max(0, r.top - pad), x2 = Math.min(W, r.right + pad), y2 = Math.min(H, r.bottom + pad);
-    return [[0, 0, W, y1], [0, y2, W, H - y2], [0, y1, x1, y2 - y1], [x2, y1, W - x2, y2 - y1]];
-  }
-  function place(r) {
-    const W = innerWidth, H = innerHeight, bw = box.offsetWidth, bh = box.offsetHeight, m = 14, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-    box.style.right = box.style.bottom = 'auto';
-    if (r) {
-      const t = { x1: r.left - pad, y1: r.top - pad, x2: r.right + pad, y2: r.bottom + pad }, opts = [
-        [t.x2 + m, clamp(t.y1, 8, H - bh - 8), t.x2 + m + bw <= W - 8], [t.x1 - m - bw, clamp(t.y1, 8, H - bh - 8), t.x1 - m - bw >= 8],
-        [clamp(t.x1, 8, W - bw - 8), t.y2 + m, t.y2 + m + bh <= H - 8], [clamp(t.x1, 8, W - bw - 8), t.y1 - m - bh, t.y1 - m - bh >= 8]];
-      const ok = opts.find(o => o[2]); if (ok) { box.style.left = ok[0] + 'px'; box.style.top = ok[1] + 'px'; return; }
-      const cx = (r.left + r.right) / 2; box.style.left = (cx > W / 2 ? 12 : W - bw - 12) + 'px'; box.style.top = Math.max(8, H - bh - 12) + 'px'; return;
-    }
-    box.style.left = (side === 'l' ? 12 : Math.max(8, W - bw - 12)) + 'px'; box.style.top = Math.max(8, H - bh - 12) + 'px';
-  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v));
   function layout() {
-    raf = 0; if (!shown || !cfg) return; const s = cfg.steps[i], el = target(s.sel), r = el ? el.getBoundingClientRect() : null;
-    const rects = paneRects(r); panes.forEach((p, k) => { const q = rects[k]; p.hidden = !q || q[2] <= 0 || q[3] <= 0; if (q) { p.style.left = q[0] + 'px'; p.style.top = q[1] + 'px'; p.style.width = q[2] + 'px'; p.style.height = q[3] + 'px'; } p.classList.toggle('nob', !r); });
-    ring.hidden = !r; if (r) { ring.style.left = r.left - pad + 'px'; ring.style.top = r.top - pad + 'px'; ring.style.width = r.width + pad * 2 + 'px'; ring.style.height = r.height + pad * 2 + 'px'; }
-    place(r);
+    raf = 0; if (!shown) return; if (V() !== key) return close(); const el = find(steps[i].sel); if (!el) return close();
+    const W = innerWidth, H = innerHeight, q = el.getBoundingClientRect(), g = 6, r = { l: clamp(q.left - g, 3, W), t: clamp(q.top - g, 3, H), r: clamp(q.right + g, 0, W - 3), b: clamp(q.bottom + g, 0, H - 3) };
+    [[0, 0, W, r.t], [0, r.b, W, H - r.b], [0, r.t, r.l, r.b - r.t], [r.r, r.t, W - r.r, r.b - r.t]].forEach((a, k) => { const p = panes[k]; p.hidden = a[2] <= 0 || a[3] <= 0; p.style.cssText = `left:${a[0]}px;top:${a[1]}px;width:${a[2]}px;height:${a[3]}px`; });
+    ring.style.cssText = `left:${r.l}px;top:${r.t}px;width:${r.r - r.l}px;height:${r.b - r.t}px`;
+    const bw = box.offsetWidth, bh = box.offsetHeight, m = 30, cx = (r.l + r.r) / 2, cy = (r.t + r.b) / 2; let x, y, lado;
+    if (H - r.b >= bh + m + 14) { lado = 'b'; x = cx - bw / 2; y = r.b + m; } else if (r.t >= bh + m + 8) { lado = 't'; x = cx - bw / 2; y = r.t - m - bh; }
+    else if (W - r.r >= bw + m + 14) { lado = 'r'; x = r.r + m; y = cy - bh / 2; } else if (r.l >= bw + m + 8) { lado = 'l'; x = r.l - m - bw; y = cy - bh / 2; }
+    else { lado = 'b'; x = cx - bw / 2; y = H - bh - 18; }   // o item ocupa a tela: o balão fica embaixo e aponta para dentro dele
+    x = clamp(x, 12, W - bw - 18); y = clamp(y, 8, H - bh - 14); box.style.left = x + 'px'; box.style.top = y + 'px';
+    const k = 13, z = 1.5, d = H - r.b >= bh + m + 14 ? 0 : 1; let p;
+    if (lado === 'b' || lado === 't') { const bx = clamp(cx, x + 44, x + bw - 44), tx = clamp(cx, bx - 40, bx + 40), by = lado === 'b' ? y + z : y + bh - z, ty = lado === 't' ? r.b && r.t - 1 : d ? y - 26 : r.b + 1, my = (by + ty) / 2; p = `M${bx - k} ${by}Q${bx - k / 2} ${my} ${tx} ${ty}Q${bx + k / 1.4} ${my} ${bx + k} ${by}`; }
+    else { const by = clamp(cy, y + 40, y + bh - 40), ty = clamp(cy, by - 40, by + 40), bx = lado === 'r' ? x + z : x + bw - z, tx = lado === 'r' ? r.r + 1 : r.l - 1, mx = (bx + tx) / 2; p = `M${bx} ${by - k}Q${mx} ${by - k / 2} ${tx} ${ty}Q${mx} ${by + k / 1.4} ${bx} ${by + k}`; }
+    tp.setAttribute('d', p);
   }
-  const queue = () => { if (!raf) raf = requestAnimationFrame(layout); };
-  function draw() {
-    if (!cfg) return; const s = cfg.steps[i], n = cfg.steps.length;
-    fab.style.display = !shown && cfg.fab ? 'flex' : 'none';
-    for (const p of panes) p.hidden = !shown; ring.hidden = !shown; box.hidden = !shown; if (!shown) { clearTimeout(outT); return; }
-    const hint = outside ? '<div class="hint" role="status">Clique mais uma vez fora da caixa para sair do guia.</div>' : '';
-    box.innerHTML = `<div class="th" data-hg="toggle" role="button" tabindex="0" aria-expanded="${open}"><b>${E(cfg.title || 'Guia')} · etapa ${i + 1} de ${n}</b><button data-hg="close" aria-label="Fechar o guia" title="Fechar o guia (Alt+G reabre)">×</button></div><div class="pg"><i style="width:${(i + 1) / n * 100}%"></i></div>${hint}${open ? `<div class="bd" aria-live="polite"><div class="why">${s.why || ''}</div><h2>${E(s.t)}</h2><p>${s.x || ''}</p>${s.e && s.e.length ? `<b>Experimente</b><ul>${s.e.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div><div class="nv"><button data-hg="prev" ${i ? '' : 'disabled'}>Anterior</button><span class="sp"></span>${s.go && cfg.reopen ? '<button data-hg="reopen" title="Abrir a tela desta etapa de novo">Reabrir tela</button>' : ''}<button class="pri" data-hg="${i < n - 1 ? 'next' : 'close'}">${i < n - 1 ? 'Próximo' : 'Concluir'}</button></div>${n > 3 ? `<div class="bd" style="padding-top:0"><select data-hg="sel" aria-label="Ir para a etapa">${cfg.steps.map((x, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${E(x.t)}</option>`).join('')}</select></div>` : ''}` : ''}`;
-    queue();
+  const queue = () => { if (shown && !raf) raf = requestAnimationFrame(layout); };
+  function go(n) {
+    if (!steps) return; const dir = n < i ? -1 : 1; i = clamp(n, 0, steps.length - 1); while (!find(steps[i].sel) && steps[i + dir]) i += dir; const s = steps[i], el = find(s.sel); if (!el) return close();
+    const r = el.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 200) el.scrollIntoView({ block: r.height > innerHeight * .5 ? 'start' : 'center', inline: 'nearest' });
+    ring.hidden = box.hidden = false; tail.removeAttribute('hidden');
+    box.innerHTML = `<h2 id="hbt">${E(s.t)}</h2><p aria-live="polite">${E(s.x)}</p><button class="hx" data-hg="close" aria-label="Fechar a explicação">×</button><div class="hn"><span>${steps.length > 1 ? `${i + 1} de ${steps.length}` : ''}</span>${i ? '<button data-hg="prev">Voltar</button>' : ''}<button class="pri" data-hg="${i < steps.length - 1 ? 'next' : 'close'}">${i < steps.length - 1 ? 'Próximo' : 'Entendi'}</button></div>`;
+    box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); layout(); if (shown) box.querySelector('.pri').focus({ preventScroll: true });
   }
-  async function go(n) {
-    if (!cfg) return; i = Math.max(0, Math.min(cfg.steps.length - 1, n)); side = cfg.steps[i].side || side; outside = 0; shown = true; draw();
-    try { if (cfg.steps[i].go) await cfg.steps[i].go(); } catch (e) { console.error(e); }
-    await new Promise(r => setTimeout(r, 60)); const el = target(cfg.steps[i].sel); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    draw(); const nb = box.querySelector('.pri'); if (nb) nb.focus({ preventScroll: true });
-  }
-  function close() { shown = false; outside = 0; draw(); if (cfg && cfg.fab) fab.focus({ preventScroll: true }); if (cfg && cfg.onclose) cfg.onclose(); }
-  function reopen() { if (!cfg) return; shown = true; outside = 0; draw(); const nb = box.querySelector('.pri'); if (nb) nb.focus({ preventScroll: true }); }
-  // Dois cliques fora (fora da caixa e fora da área em foco) encerram o guia.
-  for (const p of panes) p.addEventListener('click', () => {
-    outside++; clearTimeout(outT); if (outside >= 2) return close(); draw(); outT = setTimeout(() => { outside = 0; draw(); }, 5000);
-  });
-  box.addEventListener('click', e => {
-    const t = e.target.closest('[data-hg]'); outside = 0; if (!t) return; const a = t.dataset.hg;
-    if (a === 'toggle' && !e.target.closest('button')) { open = !open; draw(); return; }
-    if (a === 'close') return close(); if (a === 'prev') go(i - 1); if (a === 'next') go(i + 1); if (a === 'reopen') go(i);
-  });
-  box.addEventListener('change', e => { if (e.target.dataset.hg === 'sel') go(+e.target.value); });
-  box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.hg === 'toggle') { open = !open; draw(); } });
-  fab.addEventListener('click', () => reopen());
+  function close() { if (!shown) return; shown = false; cancelAnimationFrame(raf); raf = 0; for (const p of panes) p.hidden = true; ring.hidden = box.hidden = true; tail.setAttribute('hidden', ''); if (from && from.isConnected && box.contains(document.activeElement)) from.focus({ preventScroll: true }); }
+  function open() { close(); steps = daTela(); if (!steps.length) return; from = document.activeElement; key = V(); shown = true; i = 0; go(0); }
+  // qualquer clique fora fecha; sobre a sombra ele não passa adiante, no item em evidência passa
+  document.addEventListener('click', e => { if (!shown || box.contains(e.target)) return; if (panes.includes(e.target)) { e.preventDefault(); e.stopPropagation(); } close(); }, true);
+  box.addEventListener('click', e => { const t = e.target.closest('[data-hg]'); if (!t) return; const a = t.dataset.hg; if (a === 'close') close(); else go(a === 'next' ? i + 1 : i - 1); });
   document.addEventListener('keydown', e => {
-    if (e.altKey && (e.key === 'g' || e.key === 'G')) { shown ? close() : (cfg ? reopen() : HELP.runApp()); }
-    if (!shown) return; if (e.key === 'Escape') close(); if (e.altKey && e.key === 'ArrowRight') go(i + 1); if (e.altKey && e.key === 'ArrowLeft') go(i - 1);
-  });
+    if (e.altKey && (e.key === 'g' || e.key === 'G')) { e.preventDefault(); return shown ? close() : open(); }
+    if (!shown) return; if (e.key === 'Escape') { e.stopPropagation(); return close(); }
+    if (e.key === 'Tab') { const b = [...box.querySelectorAll('button')], k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); }
+  }, true);
   addEventListener('resize', queue); document.addEventListener('scroll', queue, true);
-  new MutationObserver(() => { if (shown) queue(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
-
-  const app = () => {
-    const mob = innerWidth < 900, openList = () => { if (typeof S !== 'undefined' && mob && S.me) { S.lo = true; render(); } };
-    return [
-      { t: 'Bem-vindo ao psi.talk', why: 'Visão geral', x: 'Este guia mostra, uma área por vez, onde ficam as principais funções. Na tela, apenas a área explicada fica nítida e clicável. <b>Clique duas vezes fora da caixa para sair</b>; o botão <b>?</b> do menu abre o guia de novo quando você precisar.', e: ['Use Próximo e Anterior para andar pelas áreas.'] },
-      { t: 'Seções do menu', sel: ['.rail', '.rail2'], why: 'Barra de ícones', x: 'Cada ícone abre um grupo no menu: <b>Usuários, Gestão, Canais internos, Relatórios e Conta</b>.', e: ['Clique em um ícone para trocar os blocos ao lado.'], go: openList },
-      { t: 'Blocos como caixa de e-mail', sel: ['aside.list .bk', 'aside.list'], why: 'Menu lateral', x: 'Os tópicos aparecem em <b>blocos coloridos</b> que você recolhe ou expande, como as pastas de uma caixa de e-mail. Em Usuários, veja quem está <b>online</b>; você também cria grupos e arrasta pessoas entre eles.', e: ['Recolha um bloco no título.', 'Use “Recolher tudo” para deixar só os títulos.'], go: openList },
-      { t: 'Área de trabalho', sel: ['section.chat'], why: 'Centro da tela', x: 'Aqui ficam a conversa, a agenda, o mapa de relações, as anotações e as demais telas escolhidas no menu.', e: ['Abra “Agenda Visual” em Gestão.'] },
-      { t: 'Painel, tarefas e calendário', sel: ['aside.panel'], why: 'Lado direito', x: 'O painel mostra o <b>calendário de tarefas</b> em post-its, as pendências de hoje (com destaque para o paciente em foco) e o resumo de evolução. Você pode minimizar ou ampliar o calendário.', e: ['Clique em um dia para ver as tarefas dele.', 'Marque uma tarefa como feita no quadradinho.'], go: () => { if (typeof S !== 'undefined' && S.np) { S.np = false; render(); } } },
-      { t: 'Mapa de relações', sel: ['#g3', 'aside.list'], why: 'Relatórios', x: 'O mapa liga equipe, pacientes, consultas e terapias. A <b>legenda</b> explica cores e tipos de linha, e ao clicar em um item aparece o detalhe, que você pode <b>salvar nas anotações</b>.', e: ['Em Relatórios, abra “Relações (3D)”.'], go: async () => { if (typeof A !== 'undefined' && typeof S !== 'undefined' && S.me && S.me.role !== 'paciente') { await A.view('grafo'); } } },
-      { t: 'Ajuda sempre à mão', sel: ['.helpbtn'], why: 'Para voltar aqui', x: 'O botão <b>?</b> no topo do menu reabre este guia a qualquer momento (atalho: Alt+G).', e: [] }
-    ];
-  };
-  window.HELP = {
-    run(steps, o = {}) { cfg = { steps, title: o.title || 'Guia', fab: o.fab !== false, reopen: !!o.reopen, onclose: o.onclose }; i = 0; open = true; shown = true; go(o.start || 0); },
-    runApp() { this.run(app(), { title: 'Ajuda', fab: false }); },
-    open() { cfg ? reopen() : this.runApp(); }, close, go, get active() { return shown; }
-  };
+  new MutationObserver(l => { if (shown && l.some(m => !box.contains(m.target) && m.target !== ring && m.target !== tp && !panes.includes(m.target))) queue(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+  window.HELP = { open, close, go, runApp: open, get active() { return shown; }, get steps() { return steps; } };
 })();
 </script><script>(()=>{
 const D=864e5,mon=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d},at=(d,h)=>{const m=mon();return new Date(m.getFullYear(),m.getMonth(),m.getDate()+d,h).toISOString()};
@@ -6021,6 +6036,12 @@ A.cwpdf = id => {
 .psit2{width:100%;border-collapse:collapse;font-size:14px}.psit2 td,.psit2 th{padding:8px 4px;border-top:1px solid var(--ln);text-align:left;vertical-align:top}.psit2 td:last-child{white-space:nowrap}
 #psihelp{position:fixed;left:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:200010;background:#a32318;color:#fff;border:0;border-radius:99px;min-height:44px;padding:8px 16px;font-weight:600;box-shadow:0 4px 14px #0004}
 #psipub{position:fixed;inset:0;z-index:200011;background:#0009;display:grid;place-items:center;padding:14px;overflow:auto}#psipub .psih{width:min(460px,100%)}#psipub button{width:100%;margin-top:10px;background:none;color:#fff;border-color:#ffffff88}
+.cena{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;color:#fff;background:radial-gradient(120% 90% at 20% 18%,#2f7f7c 0,#17505c 46%,#0c2636 100%);padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}.cena.al{background:radial-gradient(120% 90% at 20% 18%,#8a5a1c 0,#57391b 46%,#1f1a26 100%)}
+.cnf .vx{width:116px;height:116px}.cnb{position:relative;background:#fffdf4;color:#14202b;border:3px solid #14202b;border-radius:22px;padding:12px 16px}.cnb::before{content:"";position:absolute;left:-13px;top:50%;width:18px;height:18px;margin-top:-9px;background:#fffdf4;border:solid #14202b;border-width:0 0 3px 3px;transform:rotate(45deg) skew(8deg,8deg)}.cnb h2{margin:0 0 2px;font-size:19px;line-height:1.25}.psi .cnb p{margin:0;font-size:15px}.psi .cnp{background:#ffcb45;color:#14202b;border:2.500px solid #14202b;border-radius:14px;font-weight:700;font-size:16px;min-height:48px;padding:8px 18px;margin-top:10px}
+.cnn{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}.cnc{display:grid;justify-items:center;gap:2px;border:0;border-radius:16px;background:#ffffff1c;color:inherit;font-size:14px;padding:6px 4px;min-width:0}.cnc:hover{background:#ffffff33}.cnn.c{margin:0}.cnn.c .cnc{background:var(--sf);border:1.500px solid var(--ln)}.cnn.c .cnc[aria-expanded=true]{border-color:var(--ac);background:var(--ac2)}.cnc .vx{width:48px;height:48px}
+.cnr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:0}.cnr .vx{width:52px;height:52px;margin:0}.cnr span{flex:1;min-width:0;font-size:17px}.cnr small{display:block;font-size:14px;color:var(--mu)}.cnr i{font-style:normal;font-size:24px;padding:0 6px}.psi .cns h4{margin:14px 0 6px;font-size:15px}.cne h3 small{font-weight:400}
+.cnt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.cnt button{border:1.500px solid var(--ln);border-radius:99px;background:var(--sf);color:var(--ink);padding:8px 14px;font-size:15px;text-align:left}.cnt button[aria-pressed=true]{background:var(--ac2);border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac);font-weight:600}.cnt.n{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.cnt.n .lv{text-align:center;border-color:transparent;opacity:.8}.cnt.n .lv.critico{background:#a32318;color:#fff}.cnt.n .lv.alto{background:#f6cfc9;color:#7a1a11}.cnt.n .lv.moderado{background:#fbe7b0;color:#5d4300}.cnt.n .lv.baixo{background:#cfeedd;color:#114a2b}.cnt.n .lv[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--sf),0 0 0 6px var(--ink)}
+@media(max-width:560px){.cnf .vx{width:84px;height:84px}.cena{padding:12px;gap:4px 12px}}[data-lvc] .cena{background:#000}
 @media(max-width:820px){[data-psiv] #ltab,[data-psiv] #homefab{display:none!important}}
 @media (prefers-reduced-motion:reduce){.psib.on i{animation:none;transform:scale(1)}}`;
   document.head.append(st);
@@ -6086,14 +6107,51 @@ A.cwpdf = id => {
   const IVBTN = (i, o) => `<button class="psip" style="padding:0" data-a="psiiv" data-p="${i.id}" aria-expanded="${o}"><b>${ES(i.nome)}</b><span class="mu">${ES(i.min)}</span><span class="mu">${ES(i.para)}</span><span class="mu">${ES(o ? 'Fechar' : 'Abrir')}</span></button>`;
   const psH = () => cd(`<h3>psi.talk</h3><p>${ES('Conte o caso por texto ou voz, confira o que foi entendido e receba um rascunho para revisar.')}</p>${btn('psitalk', '', 'Abrir psi.talk', 'pbtn')}`) + cd(`<h3>${ES('Condutas registradas')}</h3>${(P.d.condutas || []).map(x => `<div class="dr" style="display:block"><span class="mu">${when(x.created_at)} · ${E(x.author)}</span><div style="white-space:pre-wrap">${E(x.texto)}</div><span class="mu">${ES('Diretriz:')} ${E(x.diretriz)}</span></div>`).join('') || `<p class="mu">${ES('Nenhuma ainda.')}</p>`}<p class="mu" style="margin-top:8px">${ES('Para emitir a receita com QR, use Documentos no painel do paciente.')}</p>`);
   const redeH = () => cd(`<h3>${ES('Para onde encaminhar na RAPS')}</h3>${D().REDE.map(([n, d, o]) => `<div class="dr" style="display:block"><b>${ES(n)}</b><div>${ES(d)}</div><span class="mu">${ES(o)}</span></div>`).join('')}<p class="mu" style="margin-top:8px">${ES('A oferta varia por município. Confirme os serviços e fluxos da sua rede.')}</p>`) + helpH('Em risco imediato');
-  const euH = () => P.sc ? scaleForm() : (P.res ? (P.res.alerta ? helpH('Obrigado por contar. Isso é importante') + cd(`<p>${ES(P.res.avisados ? 'Seu profissional recebeu um aviso, mas pode não ver na hora. Se piorar ou se sentir em perigo, ligue agora.' : 'Fale com alguém de confiança ou ligue agora. Não espere uma resposta por aqui.')}</p>${btn('psitab', 'plano', 'Abrir meu plano', 'pbtn')}`) : cd(`<h3>${ES('Respostas enviadas')}</h3><p>${ES('Obrigado. Seu profissional vai ver e conversar com você sobre elas.')}</p>`)) : '') + cd(`<h3>${ES('Como você tem estado?')}</h3><p>${ES('São perguntas curtas sobre as últimas duas semanas. Não há resposta certa.')}</p>${LV() ? LEVE.grid([tile('psiscale', 'phq9', 'humor', ES('Humor e energia')), tile('psiscale', 'gad7', 'ansiedade', ES('Ansiedade e preocupação'))], 'two') : `<div class="psir">${btn('psiscale', 'phq9', 'Humor e energia', 'pbtn')}${btn('psiscale', 'gad7', 'Ansiedade e preocupação', 'pbtn')}</div>`}`) + cd(`<h3>${ES('Envios anteriores')}</h3>${(P.d.escalas || []).map(x => `<div class="dr"><span>${ES(x.tipo === 'phq9' ? 'Humor e energia' : 'Ansiedade e preocupação')}</span><span class="mu" style="margin-left:auto">${when(x.created_at)}</span></div>`).join('') || `<p class="mu">${ES('Nenhum ainda.')}</p>`}`);
+  const euH = () => P.sc ? scaleForm() : (P.res ? (P.res.alerta ? helpH('Obrigado por contar. Isso é importante') + cd(`<p>${ES(P.res.avisados ? 'Seu profissional recebeu um aviso, mas pode não ver na hora. Se piorar ou se sentir em perigo, ligue agora.' : 'Fale com alguém de confiança ou ligue agora. Não espere uma resposta por aqui.')}</p>${btn('psitab', 'plano', 'Abrir meu plano', 'pbtn')}`) : cd(`<h3>${ES('Respostas enviadas')}</h3><p>${ES('Obrigado. Seu profissional vai ver e conversar com você sobre elas.')}</p>${LV() ? btn('lvhome', '', 'Voltar ao início', 'pbtn') : ''}`)) : '') + cd(`<h3>${ES('Como você tem estado?')}</h3><p>${ES('São perguntas curtas sobre as últimas duas semanas. Não há resposta certa.')}</p>${LV() ? LEVE.grid([tile('psiscale', 'phq9', 'humor', ES('Humor e energia')), tile('psiscale', 'gad7', 'ansiedade', ES('Ansiedade e preocupação'))], 'two') : `<div class="psir">${btn('psiscale', 'phq9', 'Humor e energia', 'pbtn')}${btn('psiscale', 'gad7', 'Ansiedade e preocupação', 'pbtn')}</div>`}`) + cd(`<h3>${ES('Envios anteriores')}</h3>${(P.d.escalas || []).map(x => `<div class="dr"><span>${ES(x.tipo === 'phq9' ? 'Humor e energia' : 'Ansiedade e preocupação')}</span><span class="mu" style="margin-left:auto">${when(x.created_at)}</span></div>`).join('') || `<p class="mu">${ES('Nenhum ainda.')}</p>`}`);
   const admH = () => cd(`<h3>${ES('Edição saúde mental')}</h3><p>${ES(on() ? 'Ligada para médicos, demais profissionais de saúde e pacientes.' : 'Desligada. Ao ligar, a área Saúde mental aparece para profissionais de saúde e pacientes.')}</p>${btn('psied', on() ? 'geral' : 'mental', on() ? 'Desligar edição' : 'Ligar edição', 'pbtn')}`) + (window.PSITALK ? PSITALK.admH() : '');
-  const stripH = t => P.sc ? '' : `<nav class="lvs" aria-label="${ES('Saúde mental')}">${TB().map(([k, l]) => tile('psitab', k, TI[k], ES({ iv: pac() ? l : 'Técnicas', plano: pac() ? l : 'Segurança' }[k] || l), { cur: t === k })).join('')}</nav>`;
+  /* ---------- modo leve: uma pessoa, uma tela ---------- */
+  // escalas, risco, plano e condutas ficam na tela da pessoa; a cena diz o próximo passo e já o abre
+  const nt = k => { if (!LV()) return k; if (pac()) return k === 'plano' ? 'ajuda' : k; if (!['esc', 'risco', 'plano', 'ps', 'care'].includes(k)) return k; P.seg = ['risco', 'plano'].includes(k) || null; P.area = k === 'ps' ? 'hist' : ''; P.ps1 = ''; return 'care'; };
+  const dias = t => (Date.now() - new Date(t)) / 864e5, pri = () => E(pName().split(' ')[0] || '');
+  function prox() {
+    const u = last('phq9'), g = last('gad7'), r = (P.d.riscos || [])[0], n = pri();
+    if (pend()) return { k: 'seg', c: 'al', t: `${ES('Converse sobre segurança com')} ${n}`, x: 'O item 9 do PHQ-9 veio positivo e ainda não há avaliação.' };
+    if (r && ['critico', 'alto'].includes(r.nivel) && !P.d.plano) return { k: 'seg', c: 'al', t: `${ES('Falta o plano de segurança de')} ${n}`, x: 'Escrevam juntos, com as palavras da pessoa.' };
+    if (!u || dias(u.created_at) > 14) return { k: 'phq9', t: `${ES('Como')} ${n} ${ES('está?')}`, x: u ? 'A última escala de humor tem mais de duas semanas.' : 'Ainda não há escala de humor.', b: 'Começar PHQ-9', a: 'psiscale' };
+    if (!g) return { k: 'gad7', t: `${ES('E a ansiedade de')} ${n}?`, x: 'São sete perguntas, uma por tela.', b: 'Começar GAD-7', a: 'psiscale' };
+    return med() ? { k: P.pid, t: ES('Escalas em dia'), x: 'Conte o que mudou e eu organizo.', b: 'Contar o caso', a: 'tpde' } : { k: P.pid, t: ES('Escalas em dia'), x: 'Veja como a pessoa está.', b: 'Conversar', a: 'peer' };
+  }
+  const titulo = () => !LV() || adm() ? 'Saúde mental' : P.tab === 'care' && P.pid ? E(pName()) : ES({ eu: 'Como estou', iv: pac() ? 'Exercícios' : 'Técnicas', ajuda: 'Ajuda agora', rede: 'Rede', care: 'Cuidado' }[P.tab] || 'Saúde mental');
+  const nt2 = k => LV() && !pac() && ['esc', 'risco', 'plano', 'ps'].includes(k) ? nt(k) : k;
+  const chip = (a, p, i, t, on) => `<button class="cnc" data-vxb data-a="${a}" data-p="${p}" ${on == null ? '' : `aria-expanded="${!!on}"`}>${VOX.tag(i)}<span>${ES(t)}</span></button>`;
+  const COMB = ['Retorno em até 7 dias', 'Ligar amanhã', 'Familiar avisado', 'Encaminhar ao CAPS'];
+  function segH(nx) {
+    const r = P.rk, N = D().NIVEIS, u = (P.d.riscos || [])[0], ab = P.seg == null ? nx.k === 'seg' : P.seg, np = Object.values((P.d.plano || {}).passos || {}).filter(x => String(x).trim()).length, tot = D().PLANO.length;
+    if (!P.pl) P.pl = { ...((P.d.plano || {}).passos || {}) };
+    const res = `<button class="cnr" data-a="psiseg" aria-expanded="${!!ab}">${VOX.tag('plano')}<span><b>${ES('Segurança')}</b><small>${u ? (pend() ? `<b class="lvw">${ES('Refazer avaliação')}</b>, ${ES('a última é de')} ` : lv(u.nivel) + ' ') + fd(u.created_at) : ES('Sem avaliação')} · ${ES('plano')} ${np} ${ES('de')} ${tot}</small></span><i aria-hidden="true">${ab ? '–' : '+'}</i></button>`;
+    if (!ab) return `<section class="cd cns" id="psiseg">${res}</section>`;
+    return `<section class="cd cns" id="psiseg">${res}<p class="mu">${ES('Pergunte de forma direta e com calma. Perguntar sobre suicídio não provoca a ideia.')}</p>
+      <h4>${ES('O que está presente')}</h4><div class="cnt">${D().PERGUNTAS.map(([k, t]) => `<button data-a="psiach" data-p="${k}" aria-pressed="${r.ach.includes(k)}">${ES(t)}</button>`).join('')}</div>
+      <h4>${ES('Sua prioridade')}</h4><div class="cnt n">${Object.entries(N).map(([k, n]) => `<button class="lv ${k}" data-a="psinv" data-p="${k}" aria-pressed="${r.nivel === k}">${ES(n.nome)}</button>`).join('')}</div><p class="mu" role="status">${ES(r.nivel ? N[r.nivel].acao : 'Você decide. O sistema não calcula nem prevê risco.')}</p>
+      ${r.nivel === 'critico' || r.ach.some(x => ['plano', 'intencao'].includes(x)) ? helpH('Em risco imediato') : `<p class="mu">${ES('Emergência: 192. Apoio emocional 24 horas: 188.')}</p>`}
+      <h4><label for="psi-rtxt">${ES('O que combinaram')}</label></h4><div class="cnt">${COMB.map(t => `<button data-a="psicomb" data-p="${t}" aria-pressed="${r.txt.includes(t)}">${ES(t)}</button>`).join('')}</div>${area('rtxt', ES('Quem acompanha e quando será o próximo contato'), r.txt, 2)}
+      <h4>${ES('Plano de segurança')}</h4>${planTiles()}
+      <div class="psir" style="margin-top:14px">${btn('psisave', '', 'Salvar tudo', 'pbtn', P.busy ? 'disabled' : '')}${P.d.plano ? btn('psiplcopy', '', 'Copiar plano') : ''}</div></section>`;
+  }
+  const escM = t => { const e = D().ESCALAS[t], u = last(t); return `<section class="cd cne"><h3>${ES(e.nome)} <small class="mu">${ES(e.tema)}</small></h3>${chart(t)}${u ? `<p><b>${u.total}/${u.max}</b>, ${ES(u.faixa)}. <span class="mu">${fd(u.created_at)}</span></p>` : ''}${btn('psiscale', t, u ? 'Aplicar de novo' : 'Aplicar')}</section>`; };
+  function careH() {
+    if (P.sc) return scaleForm(); const nx = prox(), id = P.pid;
+    const hist = () => cd(`<h3>${ES('Condutas e avaliações')}</h3>${[...(P.d.condutas || []).map(x => ({ t: x.created_at, h: `<div style="white-space:pre-wrap">${E(x.texto)}</div><span class="mu">${ES('Diretriz:')} ${E(x.diretriz)}</span>`, a: x.author })), ...(P.d.riscos || []).map(x => ({ t: x.created_at, h: `${lv(x.nivel)}<div>${E(x.conduta)}</div>`, a: x.author }))].sort((a, b) => new Date(b.t) - new Date(a.t)).map(x => `<div class="dr" style="display:block"><span class="mu">${when(x.t)} · ${E(x.a)}</span>${x.h}</div>`).join('') || `<p class="mu">${ES('Nada registrado ainda.')}</p>`}`);
+    return `<section class="cena ${nx.c || ''}">${window.PSITALK ? PSITALK.dots(8) : ''}<div class="cnf" data-vxb>${VOX.tag(LEVE.face({ id }))}</div><div class="cnb"><h2>${nx.t}</h2><p>${ES(nx.x)}</p>${nx.b ? btn(nx.a, nx.k, nx.b, 'cnp') : ''}</div><nav class="cnn">${chip('peer', id, 'chat', 'Conversar')}${chip('psipro', id, 'prontuario', 'Prontuário')}${med() && nx.a !== 'tpde' ? chip('tpde', id, 'psitalk', 'Contar o caso') : ''}</nav></section>
+      ${nx.k === 'seg' ? segH(nx) : ''}<div class="psig">${escM('phq9')}${escM('gad7')}</div>${nx.k === 'seg' ? '' : segH(nx)}
+      <nav class="cnn c">${chip('psiarea', 'iv', 'intervencoes', 'Técnicas', P.area === 'iv')}${chip('psiarea', 'rede', 'rede', 'Rede', P.area === 'rede')}${chip('psiarea', 'hist', 'hist', 'Registros', P.area === 'hist')}</nav>${{ iv: ivH, rede: redeH, hist }[P.area] ? { iv: ivH, rede: redeH, hist }[P.area]() : ''}
+      <p class="mu">${ES('Escalas acompanham sintomas. Não fecham diagnóstico.')}</p>`;
+  }
   CENTER.psi = () => {
     if (adm()) return bar('Saúde mental') + `<div class="cv"><div class="psi">${admH()}</div></div>`;
     if (!on()) return bar('Saúde mental') + '<div class="cv"></div>';
-    const t = P.tab || (P.tab = TB()[0][0]), V = { ov: ovH, esc: () => need(escH), risco: () => need(riskH), plano: () => need(planH), iv: ivH, ps: () => need(psH), rede: redeH, eu: () => need(euH), ajuda: () => helpH() };
-    return bar('Saúde mental') + `<div class="cv"><div class="psi">${LV() ? stripH(t) : ''}<div class="psit" role="tablist" ${LV() ? 'hidden' : ''}>${TB().map(([k, l]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? 'on' : ''}" data-a="psitab" data-p="${k}">${ES(l)}</button>`).join('')}</div>${['esc', 'risco', 'plano', 'ps'].includes(t) ? pick() : ''}${V[t]()}</div></div>`;
+    const t = P.tab = nt2(P.tab || TB()[0][0]), V = { ov: ovH, esc: () => need(escH), risco: () => need(riskH), plano: () => need(planH), iv: ivH, ps: () => need(psH), rede: redeH, eu: () => need(euH), ajuda: () => helpH() + (LV() && pac() ? need(planH) : ''), care: () => need(careH) };
+    return bar(titulo()) + `<div class="cv"><div class="psi"><div class="psit" role="tablist" ${LV() ? 'hidden' : ''}>${TB().map(([k, l]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? 'on' : ''}" data-a="psitab" data-p="${k}">${ES(l)}</button>`).join('')}</div>${['esc', 'risco', 'plano', 'ps'].includes(t) ? pick() : ''}${V[t]()}</div></div>`;
   };
   /* ---------- dados ---------- */
   const reset = () => Object.assign(P, { d: null, sc: null, res: null, pl: null, sum: null, ps: {}, rk: { ach: [], nivel: '', txt: '' } });
@@ -6106,14 +6164,20 @@ A.cwpdf = id => {
     S.view = 'psi'; S.lo = 0; if (adm()) { render(); return PSITALK.loadAdm(); }
     if (pac()) await setPid(S.me.id); else { P.ov = await api('/psi/overview'); if (!P.pid && S.pp) await setPid(S.pp); else await load(); } render(); });
   Object.assign(A, {
-    psitab: k => run(async () => { stopBr(); P.tab = k; P.sc = null; if (k !== 'eu' && k !== 'esc') P.res = null; if (S.view !== 'psi') { S.view = 'psi'; } if (k === 'ov') P.ov = await api('/psi/overview'); if (!pac() && !P.pid && S.pp) await setPid(S.pp); render(); top(); const b = document.querySelector('.psit .on'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }),
-    psiopen: p => run(async () => { const [id, t] = p.split('|'); await setPid(id); P.tab = t; S.view = 'psi'; S.lo = 0; render(); top(); }),
+    psitab: k => run(async () => { stopBr(); P.tab = k = nt(k); P.sc = null; if (k !== 'eu' && k !== 'esc') P.res = null; if (S.view !== 'psi') { S.view = 'psi'; } if (k === 'ov') P.ov = await api('/psi/overview'); if (!pac() && !P.pid && S.pp) await setPid(S.pp); render(); top(); const b = document.querySelector('.psit .on'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }),
+    psiopen: p => run(async () => { const [id, t] = p.split('|'); await setPid(id); P.sc = null; P.tab = nt(t); S.view = 'psi'; S.lo = 0; render(); top(); }),
     psiscale: t => { P.sc = { t, r: Array(D().ESCALAS[t].itens.length).fill(null) }; P.res = null; render(); top(); },
+    psicare: id => A.psiopen(id + '|care'), psipro: id => run(async () => { S.pp = null; await A.lvcon('pront'); await A.lvpeer(id); }),
+    psiseg: () => { P.seg = !(P.seg == null ? prox().k === 'seg' : P.seg); render(); }, psiarea: k => { stopBr(); P.area = P.area === k ? '' : k; render(); },
+    psiach: k => { P.rk.ach = P.rk.ach.includes(k) ? P.rk.ach.filter(x => x !== k) : [...P.rk.ach, k]; render(); },
+    psicomb: t => { const r = P.rk; r.txt = r.txt.includes(t) ? r.txt.replace(t + '. ', '').replace(t + '.', '').trim() : (r.txt.trim() ? r.txt.trim().replace(/[.]?$/, '. ') : '') + t + '.'; render(); },
+    psisave: () => { const r = P.rk, av = r.nivel || r.ach.length || r.txt.trim(), pl = JSON.stringify(P.pl) !== JSON.stringify((P.d.plano || {}).passos || {}); if (!av && !pl) return toast('Nada para salvar ainda'); if (av && !r.nivel) return toast('Escolha a prioridade'); if (av && r.txt.trim().length < 3) return toast('Diga o que combinaram');
+      act(async () => { if (pl) await api(`/patients/${P.pid}/psi/plano`, { m: 'PUT', b: { passos: P.pl } }); if (av) { await api(`/patients/${P.pid}/psi/risco`, { m: 'POST', b: { nivel: r.nivel, achados: r.ach, conduta: r.txt.trim() } }); P.rk = { ach: [], nivel: '', txt: '' }; } P.pl = null; P.ps1 = ''; await load(); P.seg = false; P.ov = await api('/psi/overview'); if (window.LEVE) LEVE.ov(P.ov); toast('Salvo'); setTimeout(top, 0); }); },
     psistop: () => { P.sc = null; render(); },
     psians: p => { const [i, v] = p.split('|').map(Number), c = document.querySelector('.psi').parentElement, y = c.scrollTop; P.sc.r[i] = v; if (LV()) { A.psistep(P.sc.rev ? 99 : i + 1); return; } render(); const n = document.querySelector('.psi').parentElement; n.scrollTop = y; const b = document.querySelector(`[data-a=psians][data-p="${p}"]`); if (b) b.focus({ preventScroll: true }); },
     psistep: k => { const N = P.sc.r.length; P.sc.i = Math.min(N, +k); P.sc.rev = P.sc.rev || P.sc.i === N; render(); top(); const q = document.getElementById('psi-q'); if (q) q.focus({ preventScroll: true }); },
     psipk: id => run(async () => { await setPid(id); render(); top(); }), psiplo: k => { P.ps1 = P.ps1 === k ? '' : k; render(); const t = document.getElementById('psi-pl-' + k); if (t) t.focus(); },
-    psisend: () => act(async () => { P.res = await api(`/patients/${P.pid}/psi/escala`, { m: 'POST', b: { tipo: P.sc.t, respostas: P.sc.r } }); P.sc = null; await load(); setTimeout(top, 0); }),
+    psisend: () => act(async () => { P.res = await api(`/patients/${P.pid}/psi/escala`, { m: 'POST', b: { tipo: P.sc.t, respostas: P.sc.r } }); P.sc = null; await load(); if (LV() && !pac()) { P.seg = null; P.ov = await api('/psi/overview'); LEVE.ov(P.ov); } setTimeout(top, 0); }),
     psinv: k => { P.rk.nivel = k; render(); },
     psirisk: () => { if (!P.rk.nivel) return toast('Escolha a prioridade do cuidado'); if (P.rk.txt.trim().length < 3) return toast('Descreva a conduta combinada'); act(async () => { await api(`/patients/${P.pid}/psi/risco`, { m: 'POST', b: { nivel: P.rk.nivel, achados: P.rk.ach, conduta: P.rk.txt.trim() } }); P.rk = { ach: [], nivel: '', txt: '' }; await load(); toast('Avaliação registrada'); }); },
     psiplan: () => act(async () => { await api(`/patients/${P.pid}/psi/plano`, { m: 'PUT', b: { passos: P.pl } }); await load(); toast('Plano salvo'); }),
@@ -6150,7 +6214,7 @@ A.cwpdf = id => {
   const _al = afterLogin; afterLogin = async function () { reset(); Object.assign(P, { cfg: null, tab: '', pid: null, ov: null, pub: false }); await cfg(); return _al.apply(this, arguments); };
   const _r = render; render = function () { const r = _r.apply(this, arguments); paint(); return r; };
   fetch('/api/public/edicao').then(r => r.json()).then(j => { ed = !!j.mental; paint(); }).catch(() => {});
-  window.PSI = { state: P, load, setPid, risco: t => RISCO.test(plain(t)) };
+  window.PSI = { nt, titulo, state: P, load, setPid, risco: t => RISCO.test(plain(t)) };
 })();
 </script><script>/* Modo leve: uma tela inicial só com ícones voxel (todas as funções do perfil), cabeçalho enxuto e recursos de acessibilidade.
    Não remove nada: "Visão completa" volta ao desktop de sempre, e o ícone "Modo leve" traz de volta. A preferência fica neste navegador. */
@@ -6163,7 +6227,7 @@ A.cwpdf = id => {
   HOME_APPS.push(['leve', 'Modo leve', '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>', '#1d7a6f', () => true]); HDESC.leve = 'Tela só com ícones grandes e acessibilidade';
   const css = document.createElement('style'); css.textContent = `.vx{display:block;width:64px;height:64px;margin:0 auto;pointer-events:none}
 [data-lv] .app{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}[data-lv] :where(.rail,.list,.panel,.lgtab,.dockbar,.menu,.xcl,.tbi){display:none!important}[data-lv] :where(#ltab,#homefab,#rbar,#helpfab){display:none!important}[data-lv]:not([data-lvhome]) .tbc{display:none!important}[data-lv] .tb>button[data-a=np]{display:none!important}[data-lv] .app:has(.list.open)::after{display:none}
-[data-lv] .chat>.tb{min-height:60px;padding:8px 12px;gap:8px;flex-wrap:wrap}[data-lv]:not([data-lvz]) .chat>.tb:has(>.av),[data-lvp]:not([data-lvz]) .chat>.tb{flex-wrap:nowrap}[data-lv] .chat>.tb>*{flex-shrink:0}[data-lv] .chat>.tb>:is(h2,div){flex-shrink:1;min-width:0}[data-lv] .chat>.tb>.bt{width:auto;flex:0 0 auto}[data-lv] .chat>.tb h2{font-size:19px!important}[data-lv] .mhd .crumb,[data-lv] .mhome{display:none}
+[data-lv] .chat>.tb{min-height:60px;padding:8px 12px;gap:8px;flex-wrap:wrap}[data-lv]:not([data-lvz]) .chat>.tb:has(>.av),[data-lvp]:not([data-lvz]) .chat>.tb{flex-wrap:nowrap}[data-lv] .chat>.tb>*{flex-shrink:0}[data-lv] .chat>.tb>:is(h2,div){flex-shrink:1;min-width:0}[data-lv] .chat>.tb>.bt{width:auto;flex:0 0 auto}[data-lv] .chat>.tb h2{font-size:19px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:560px){[data-lv] .chat>.tb:has(>.av) .lvb[data-a=lvsay]{display:none}[data-lvhome] .chat>.tb{flex-wrap:nowrap;gap:6px}[data-lvhome] .chat>.tb .lvb.o .vx{width:26px;height:26px}[data-lvhome] .chat>.tb .lvb.o{padding:4px 8px}[data-lvhome] .chat>.tb h2{font-size:17px!important}}[data-lv] .mhd .crumb,[data-lv] .mhome{display:none}
 [data-lv] .chat{grid-column:1/-1!important;grid-row:1!important;zoom:var(--lvz,1)}[data-lv] .panel{grid-column:1/-1!important;grid-row:2!important}[data-lv] .dw.stack{grid-auto-rows:max-content}[data-lv] .dw.stack .dp{max-height:none}[data-lv] :focus-visible{outline:3px solid #0b4f8a;outline-offset:3px}@media (prefers-color-scheme:dark){[data-lv]:not([data-theme=light]) :focus-visible{outline-color:#9fd2ff}}[data-lv][data-theme=dark] :focus-visible{outline-color:#9fd2ff}
 .lvb{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;padding:4px 14px 4px 8px;border-radius:14px}.lvb .vx{width:30px;height:30px}.lvb.o{padding:4px 7px}
 .lvh{flex:1;min-height:0;overflow:auto;padding:14px 16px calc(28px + env(safe-area-inset-bottom,0px))}.lvh>*{max-width:1080px;margin-left:auto;margin-right:auto}
@@ -6179,8 +6243,11 @@ A.cwpdf = id => {
 [data-lvp] .app{grid-template-rows:auto minmax(0,1fr)!important}[data-lvp] .chat{min-height:0}[data-lvp] .panel{display:flex!important;position:static!important;width:100%!important;max-width:none;box-shadow:none;border:0;zoom:var(--lvz,1)}[data-lvp] .panel>*{width:100%;max-width:820px;margin-left:auto;margin-right:auto}[data-lvp] .panel>.ph{display:none}
 [data-lvc]:root{--ink:#000;--mu:#222;--ln:#444;--bg:#fff;--sf:#fff;--chat:#fff;--ac:#00473f;--ac2:#d3f3ec}@media (prefers-color-scheme:dark){[data-lvc]:root:not([data-theme=light]){--ink:#fff;--mu:#e6e6e6;--ln:#bbb;--bg:#000;--sf:#0a0a0a;--chat:#000;--ac:#7df0dc;--ac2:#0d3b35}}[data-lvc][data-theme=dark]:root{--ink:#fff;--mu:#e6e6e6;--ln:#bbb;--bg:#000;--sf:#0a0a0a;--chat:#000;--ac:#7df0dc;--ac2:#0d3b35}[data-lvc] .lvi{border:1.5px solid var(--ln)}
 .qlb .vx{width:52px;height:52px;margin:0;flex:none}.qlb:has(.vx){justify-content:flex-start;gap:12px;font-size:16px}
+.lvw{color:#a32318}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lvw{color:#ffab9c}}[data-theme=dark] .lvw{color:#ffab9c}[data-lv] .psi{max-width:940px}
+[data-ent] :is(.lvh .lvi,.psi>*,.tps .in>*){animation:ent .42s cubic-bezier(.2,1.3,.5,1) both}[data-ent] :is(.lvi,.psi>*,.tps .in>*):nth-child(2){animation-delay:.04s}[data-ent] :is(.lvi,.psi>*,.tps .in>*):nth-child(3){animation-delay:.08s}[data-ent] :is(.lvi,.psi>*,.tps .in>*):nth-child(4){animation-delay:.12s}[data-ent] :is(.lvi,.psi>*,.tps .in>*):nth-child(n+5){animation-delay:.16s}@keyframes ent{from{opacity:0;transform:translateY(14px) scale(.96)}}@media (prefers-reduced-motion:reduce){[data-ent] *{animation:none!important}}
 .psit[hidden]{display:none}@media(min-width:821px){.lvh>.lvg:not(.three){grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px 6px}.lvh .vx{width:84px;height:84px}.lvh .lva .vx{width:46px;height:46px}.lvh .lvi{font-size:15px}}
 @media(max-width:820px){.lvh{padding:8px 8px 20px}.lvh>.lvg:not(.big):not(.three){grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 0}.lvg.big{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lvi{font-size:13px;min-height:84px;padding:4px 0}.lvh .vx{width:54px;height:54px}.lvh .big .vx{width:74px;height:74px}.lvh h3{margin:10px 6px 2px}.lvb span{white-space:nowrap}.lvh .lva .vx{width:42px;height:42px}}
+@media(max-width:820px){.lvg.ppl{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 2px}.lvg.ppl .lvi>small{font-size:12px}.lvh .ppl .vx{width:62px;height:62px}}
 @media(max-width:350px){.lvh>.lvg:not(.big):not(.three){grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:300px){.lvg{grid-template-columns:repeat(3,minmax(0,1fr))}}[data-lvz="1"] .lvh>.lvg:not(.two):not(.three),[data-lvz="2"] .lvh>.lvg:not(.two):not(.three){grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
 [data-lvs] *,[data-lvs] *::before,[data-lvs] *::after{animation:none!important;transition:none!important}`; document.head.append(css);
   /* ---------- peças ---------- */
@@ -6188,19 +6255,25 @@ A.cwpdf = id => {
   const grid = (l, c = '') => `<div class="lvg ${c}">${l.join('')}</div>`, face = c => { let h = 0; for (const k of String(c.id)) h = (h * 31 + k.charCodeAt(0)) >>> 0; return 'contato' + (h % 4 || ''); };
   const IC = { biblioteca: 'biblioteca' }, icon = id => VOX.has(IC[id] || id) ? IC[id] || id : 'cubo', NAME = { hist: 'Histórico', credadm: 'Gerir créditos', cgrafo: 'Contatos', privpesq: 'Privacidade', integ: 'Integrações', cfg: 'Ajustes', notif: 'Avisos', volumes: 'Volumes' };
   const secs = () => {
-    const r = S.me.role, ps = psi(), clin = pac() || PRO(r), p = Q.ov && HLT(r) ? Q.ov.filter(x => x.pendente).length : 0, pr = (k, i, t, n) => ['lvpsi', k, i, t, n];
+    const r = S.me.role, ps = psi(), clin = pac() || PRO(r), pr = (k, i, t, n) => ['lvpsi', k, i, t, n];
     const apps = HOME_APPS.filter(a => !['psi', 'leve', 'rdesk'].includes(a[0]) && a[4]()).map(a => ['view', a[0], icon(a[0]), NAME[a[0]] || a[1], a[0] === 'notif' ? S.nc || 0 : 0]), take = l => l.map(k => apps.find(a => a[1] === k)).filter(Boolean), used = new Set();
-    const cuidar = pac() ? [...(ps ? [pr('phq9', 'humor', 'Humor'), pr('gad7', 'ansiedade', 'Ansiedade'), pr('plano', 'plano', 'Meu plano'), pr('iv', 'respirar', 'Exercícios'), pr('ajuda', 'ajuda', 'Ajuda agora')] : []), ['lvcon', 'chat', 'chat', 'Conversar'], ['lvcon', 'pront', 'prontuario', 'Meu cuidado'], ...take(['tele', 'agenda'])]
-      : [['lvcon', 'chat', 'chat', 'Conversas'], ...(clin ? [['lvcon', 'pront', 'prontuario', HLT(r) ? 'Prontuário' : 'Evolução']] : []), ...(ps && HLT(r) ? [pr('ov', 'pacientes', 'Pacientes'), pr('esc', 'escalas', 'Escalas'), pr('risco', 'risco', 'Risco', p), pr('plano', 'plano', 'Segurança'), pr('iv', 'intervencoes', 'Técnicas'), ...(r === 'medico' ? [['psitalk', '', 'psitalk', 'psi.talk']] : []), pr('rede', 'rede', 'Rede')] : []), ...(r === 'admin' ? [['view', 'psi', 'psitalk', 'psi.talk']] : []), ...take(['tele'])];
-    const dia = take(pac() ? [] : ['agenda', 'tarefas', 'notif', 'notas', 'equipes', 'biblioteca']); [...cuidar, ...dia].forEach(a => a[0] === 'view' && used.add(a[1]));
-    const mais = [...apps.filter(a => !used.has(a[1])), ...(window.ASSIST ? [['help', '', 'assistente', 'Assistente']] : []), ['lvacc', '', 'acesso', 'Acesso fácil'], ['asguide', '', 'guia', 'Guia'], ['lvoff', '', 'completa', 'Visão completa'], ['out', '', 'sair', 'Sair']];
-    return [['Cuidar', cuidar, 1], ['Organizar o dia', dia], ['Mais', mais]].filter(s => s[1].length);
+    const time = ps && HLT(r), cuidar = pac() ? [...(ps ? [pr('phq9', 'humor', 'Como estou'), pr('iv', 'respirar', 'Respirar')] : []), ['lvcon', 'chat', 'chat', 'Conversar'], ...(ps ? [pr('ajuda', 'ajuda', 'Ajuda agora')] : []), ...take(['agenda'])]
+      : time ? [] : [['lvcon', 'chat', 'chat', 'Conversas'], ...(clin ? [['lvcon', 'pront', 'prontuario', HLT(r) ? 'Prontuário' : 'Evolução']] : []), ...(r === 'admin' ? [['view', 'psi', 'psitalk', 'psi.talk']] : []), ...take(['tele'])];
+    const dia = [...take(pac() ? [] : ['agenda', 'tarefas', 'notif']), ...(time ? [['lvcon', 'chat', 'chat', 'Conversas'], ...take(['tele'])] : [])], extra = pac() ? [...(ps ? [pr('gad7', 'ansiedade', 'Ansiedade')] : []), ['lvcon', 'pront', 'prontuario', 'Meu cuidado']] : time ? [pr('iv', 'intervencoes', 'Técnicas'), pr('rede', 'rede', 'Rede')] : []; [...cuidar, ...dia].forEach(a => a[0] === 'view' && used.add(a[1]));
+    const mais = [...extra, ...apps.filter(a => !used.has(a[1])), ...(window.ASSIST ? [['help', '', 'assistente', 'Assistente']] : []), ['lvoff', '', 'completa', 'Visão completa'], ['out', '', 'sair', 'Sair']];
+    return [...(pac() ? [['Cuidar', cuidar, 1]] : [['Seu dia', [...cuidar, ...dia]]]), ['Mais', mais, 2]].filter(s => s[1].length);
   };
   const T = l => l.map(([a, p, i, t, n]) => tile(a, p, i, ES(t), { n })), head = t => `<div class="tb"><h2 style="margin:0">${t}</h2><span class="sp"></span></div>`;
   const _hh = homeH; homeH = function () {
-    if (!on()) return _hh.apply(this, arguments); loadOv(); const n = Q.ov && HLT(S.me.role) ? Q.ov.filter(x => x.pendente).length : 0, nm = String(S.me.name || '');
-    return head(`${ES('Olá')}, ${E(nm)}`) + `<div class="lvh">${window.PSITALK ? PSITALK.heroH() : ''}${n ? `<button class="lva" data-a="lvpsi" data-p="ov">${VOX.tag('risco')}<span><b>${n}</b> ${ES(n > 1 ? 'pacientes aguardam avaliação de segurança' : 'paciente aguarda avaliação de segurança')}</span></button>` : ''}${secs().map(([t, l, b]) => `<h3>${ES(t)}</h3>${grid(T(l), pac() && b ? 'big' : '')}`).join('')}</div>`;
+    if (!on()) return _hh.apply(this, arguments); loadOv(); const nm = String(S.me.name || '');
+    return head(`${ES('Olá')}, ${E(nm)}`) + `<div class="lvh">${window.PSITALK ? PSITALK.heroH() : ''}${gente()}${secs().filter(s => s[2] !== 2).map(([t, l, b], i, a) => `${pac() || a.length < 2 && !clinPs() ? '' : `<h3>${ES(t)}</h3>`}${grid([...T(l), ...(i === a.length - 1 ? [`<button class="lvi" data-vxb data-a="lvmais" aria-expanded="${!!Q.mais}">${VOX.tag('cubo')}<span>${ES(Q.mais ? 'Menos' : 'Mais')}</span></button>`] : [])], pac() && b ? 'big' : '')}`).join('')}${Q.mais ? `<div id="lvm">${secs().filter(s => s[2] === 2).map(s => grid(T(s[1]))).join('')}</div>` : ''}</div>`;
   };
+  // as pessoas vêm primeiro: um toque abre tudo de cada uma, já no próximo passo
+  const clinPs = () => psi() && HLT(S.me.role), ORD = { critico: 0, alto: 2, moderado: 3, baixo: 4 };
+  function gente() {
+    if (!clinPs()) return ''; const o = Q.ov || [], k = p => p.pendente ? 1 : ORD[p.nivel] == null ? 5 : ORD[p.nivel], l = (S.con || []).filter(c => c.role === 'paciente').map(c => ({ ...c, ...(o.find(x => x.id === c.id) || {}) })).sort((a, b) => k(a) - k(b)), lim = innerWidth <= 820 ? 8 : 16, v = l.length > lim && !Q.tod ? l.slice(0, lim - 1) : l;
+    return `<h3>${ES('Quem você cuida')}</h3>` + (l.length ? grid([...v.map(p => tile('psicare', p.id, face(p), E(p.name.split(' ').slice(0, 2).join(' ')), { sub: p.pendente ? `<b class="lvw">${ES('Avaliar segurança')}</b>` : p.nivel === 'critico' || p.nivel === 'alto' ? `<b class="lvw">${ES('Prioridade alta')}</b>` : p.online ? 'online' : '', n: p.pendente ? '!' : 0 })), ...(v.length < l.length ? [tile('lvtod', '', 'pacientes', ES('Todos'), { sub: String(l.length) })] : [])], 'big ppl') : `<p>${ES('Nenhum paciente vinculado ainda.')}</p>`);
+  }
   function loadOv() { if (!psi() || !HLT(S.me.role) || Date.now() - Q.at < 6e4) return; Q.at = Date.now(); api('/psi/overview').then(l => { Q.ov = l; if (on() && S.view === 'chat' && !S.room) render(); }).catch(() => {}); }
   CENTER.lvcon = () => {
     const pr = Q.para === 'pront', l = (S.con || []).filter(c => !pr || c.role === 'paciente'), g = (t, x) => x.length ? `<h3>${ES(t)}</h3>${grid(x.map(c => tile('lvpeer', c.id, face(c), E(c.name), { sub: ES(c.online ? 'online' : c.role === 'paciente' ? '' : c.cargo || ROLE[c.role] || '') })), 'big')}` : '';
@@ -6209,15 +6282,15 @@ A.cwpdf = id => {
   document.addEventListener('input', e => { if (e.target.id !== 'lvf') return; const n = s => s.normalize('NFD').replace(/[\u0300-\u036f\u2063\u2064]/g, '').toLowerCase(), q = n(e.target.value); document.querySelectorAll('.lvh .lvi').forEach(b => { b.hidden = !n(b.textContent).includes(q); b.style.display = b.hidden ? 'none' : ''; }); });
   CENTER.lvpro = () => { const c = (S.con || []).find(x => x.id === S.pp); return head(pac() ? ES('Meu cuidado') : `${ES('Prontuário')} · ${E(c ? c.name : '')}`); };
   CENTER.lvacc = () => head(ES('Acessibilidade')) + `<div class="lvh">${grid([tile('lvz', '', 'texto', ES('Tamanho do texto'), { sub: ES(['Normal', 'Grande', 'Muito grande'][acc.z]) }), tile('lvct', '', 'contraste', ES('Alto contraste'), { on: acc.c }), tile('lvpa', '', 'pausa', ES('Parar animações'), { on: acc.p }), tile('lvoff', '', 'completa', ES('Visão completa'))], 'three')}<p style="margin-top:16px;font-size:16px">${ES('Use Tab para passar pelos ícones, as setas para andar entre eles e Enter para abrir. O botão Ouvir lê a tela em voz alta. Estas escolhas ficam salvas neste aparelho.')}</p></div>`;
-  { const _al = afterLogin; afterLogin = async function () { Q.ov = null; Q.at = 0; Q.para = ''; const x = await _al.apply(this, arguments); if (on() && pac()) { S.room = null; S.msgs = []; S.view = 'chat'; } return x; }; }   // nada de um usuário aparece para o próximo
+  { const _al = afterLogin; afterLogin = async function () { Q.ov = null; Q.at = 0; Q.para = ''; Q.mais = Q.tod = false; const x = await _al.apply(this, arguments); if (on() && pac()) { S.room = null; S.msgs = []; S.view = 'chat'; } return x; }; }   // nada de um usuário aparece para o próximo
   /* ---------- ações ---------- */
   const goView = v => { Q.from = S.view; S.view = v; S.lo = 0; render(); };
-  const _bk = () => { S.np = true; if (S.view === 'lvpro' || (S.view === 'chat' && S.room)) { if (S.view === 'lvpro' && Q.para !== 'pront' && S.room) { S.view = 'chat'; return render(); } if (!pac() || S.view === 'chat') { S.room = null; S.msgs = []; if (S.con.length + S.ch.length > 1) return goView('lvcon'); } } A.gohome(); };
+  const _bk = () => { S.np = true; { const id = clinPs() && (S.view === 'lvpro' ? S.pp : S.room && !S.room.channel && S.room.role === 'paciente' ? S.room.peer : ''); if (id) { S.room = null; S.msgs = []; return A.psicare(id); } } if (S.view === 'lvpro' || (S.view === 'chat' && S.room)) { if (S.view === 'lvpro' && Q.para !== 'pront' && S.room) { S.view = 'chat'; return render(); } if (!pac() || S.view === 'chat') { S.room = null; S.msgs = []; if (S.con.length + S.ch.length > 1) return goView('lvcon'); } } A.gohome(); };
   Object.assign(A, {
-    lvhome: () => { S.np = true; A.gohome(); }, lvback: _bk, lvacc: () => goView('lvacc'),
+    guiar: () => HELP.open(), lvmais: () => { Q.mais = !Q.mais; render(); if (Q.mais) { const m = $('#lvm'); if (m) m.scrollIntoView({ block: 'nearest', behavior: acc.p ? 'auto' : 'smooth' }); } }, lvtod: () => { Q.tod = true; render(); }, lvhome: () => { S.np = true; A.gohome(); }, lvback: _bk, lvacc: () => goView('lvacc'),
     lvcon: p => run(async () => { Q.para = p; if (p === 'pront' && pac()) { S.tab = 'res'; S.np = false; if (!S.dash) await loadPanel(); return goView('lvpro'); } const l = S.con || []; if (p === 'chat' && l.length + S.ch.length === 1 && l[0]) return A.peer(l[0].id); goView('lvcon'); }),
     lvpeer: id => run(async () => { if (Q.para !== 'pront') return A.peer(id); await openPeer(id); S.np = false; S.tab = 'res'; goView('lvpro'); }),
-    lvpsi: k => run(async () => { if (k === 'ps') return A.psitalk(); const st = PSI.state, sc = ['phq9', 'gad7'].includes(k); st.tab = sc ? 'eu' : k; st.sc = null; st.res = null; await A.view('psi'); if (sc) A.psiscale(k); }),
+    lvpsi: k => run(async () => { if (k === 'ps') return A.psitalk(); const st = PSI.state, sc = ['phq9', 'gad7'].includes(k); if (k === 'ov' && !pac()) return A.lvhome(); st.tab = sc ? (pac() ? 'eu' : PSI.nt('esc')) : PSI.nt(k); st.sc = null; st.res = null; if (k === 'iv' && pac() && !st.iv) st.iv = 'respiracao'; await A.view('psi'); if (sc) A.psiscale(k); }),
     lvoff: () => { pref = '0'; set('on', '0'); S.np = innerWidth < 1180; A.gohome(); toast('Visão completa. Para voltar, use o ícone Modo leve.'); }, lvon: () => { pref = '1'; set('on', '1'); S.np = true; A.gohome(); },
     lvz: () => { acc.z = (acc.z + 1) % 3; set('z', acc.z); render(); }, lvct: () => { acc.c = !acc.c; set('c', acc.c ? '1' : '0'); render(); }, lvpa: () => { acc.p = !acc.p; set('p', acc.p ? '1' : '0'); render(); },
     lvsay: () => { const s = window.speechSynthesis; if (!s) return; if (s.speaking) { s.cancel(); return; } const r = document.querySelector(S.view === 'lvpro' ? '.panel' : '.chat .lvh, .chat .cv, .chat .msgs, .chat'), t = [...r.querySelectorAll('h2,h3,p,label,legend,button,li,td,.m,a')].filter(x => x.offsetParent && !x.querySelector('h2,h3,p,label,legend,button,li')).map(x => (x.getAttribute('aria-label') || x.innerText || '').replace(/[\u2063\u2064]/g, '').trim()).filter(Boolean).join('. ').slice(0, 4000); const u = new SpeechSynthesisUtterance(t); u.lang = (H.lang || 'pt-BR'); s.speak(u); }
@@ -6230,17 +6303,17 @@ A.cwpdf = id => {
     if (o && acc.z) { H.dataset.lvz = acc.z; H.style.setProperty('--lvz', [1, 1.18, 1.38][acc.z]); } else { delete H.dataset.lvz; H.style.removeProperty('--lvz'); }
     VOX.pause(o && acc.p); if (window.speechSynthesis && speechSynthesis.speaking && Q.v !== S.view) speechSynthesis.cancel(); Q.v = S.view;
     if (o) { const tb = document.querySelector('section.chat .tb'); if (tb && !tb.querySelector('.lvb')) {
-      const ap = HOME_APPS.find(a => a[0] === S.view), h2 = tb.querySelector('h2'); if (ap && h2 && /^Dashboard/.test(h2.textContent)) h2.textContent = ES(NAME[ap[0]] || ap[1]);
+      const ap = HOME_APPS.find(a => a[0] === S.view), mh = tb.querySelector('.mhd'), h2 = tb.querySelector('h2'); if (mh && !home) { const ci = mh.querySelectorAll('.ci'), t = S.view === 'psi' ? PSI.titulo() : ap ? ES(NAME[ap[0]] || ap[1]) : ci.length ? E(ci[ci.length - 1].textContent) : ''; if (t) mh.innerHTML = `<h2 style="margin:0">${t}</h2>`; } else if (ap && h2 && /^Dashboard/.test(h2.textContent)) h2.textContent = ES(NAME[ap[0]] || ap[1]);
       if (!home) tb.insertAdjacentHTML('afterbegin', `<button class="lvb" data-a="${(S.view === 'chat' || (S.view === 'lvpro' && !pac())) ? 'lvback' : 'lvhome'}" data-vxb>${ic('<path d="M15 5l-7 7 7 7"/>', 20)}<span>${ES((S.view === 'chat' || (S.view === 'lvpro' && !pac())) ? 'Voltar' : 'Início')}</span></button>`);
-      const b = (a, i, t) => `<button class="lvb o" data-vxb data-a="${a}" aria-label="${ES(t)}" title="${ES(t)}">${VOX.tag(i)}</button>`, sp = tb.querySelector('.sp'), x = (window.speechSynthesis ? b('lvsay', 'ouvir', 'Ouvir a tela') : '') + (home ? b('lvacc', 'acesso', 'Acessibilidade') : ''); sp ? sp.insertAdjacentHTML('afterend', x) : tb.insertAdjacentHTML('beforeend', x); } }
+      const b = (a, i, t) => `<button class="lvb o" data-vxb data-a="${a}" aria-label="${ES(t)}" title="${ES(t)}">${VOX.tag(i)}</button>`, sp = tb.querySelector('.sp'), x = (window.speechSynthesis ? b('lvsay', 'ouvir', 'Ouvir a tela') : '') + (home ? b('lvacc', 'acesso', 'Acessibilidade') : '') + b('guiar', 'guia', 'Como funciona esta tela'); sp ? sp.insertAdjacentHTML('afterend', x) : tb.insertAdjacentHTML('beforeend', x); } }
     VOX.mount(); const c = document.querySelector('.lvs [aria-current]'); if (c) c.parentElement.scrollLeft = c.offsetLeft - c.parentElement.offsetLeft - (c.parentElement.clientWidth - c.offsetWidth) / 2;
   }
-  const _r = render; render = function () { const c = document.querySelector('.lvh'), v = Q.dv, y = c ? c.scrollTop : 0, f = document.activeElement, fk = f && f.dataset && f.dataset.a ? [f.dataset.a, f.dataset.p || ''] : null; const r = _r.apply(this, arguments); if (S.me && on()) { const n = document.querySelector('.lvh'); if (n && v === S.view) n.scrollTop = y; if (fk && document.activeElement === document.body) { const b = [...document.querySelectorAll('.chat [data-a]')].find(b => b.dataset.a === fk[0] && (b.dataset.p || '') === fk[1]); if (b) b.focus({ preventScroll: true }); else { const h = document.querySelector('.chat .tb h2'); if (h && v !== S.view) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } } } Q.dv = S.view; deco(); return r; };
+  const _r = render; render = function () { const c = document.querySelector('.lvh'), v = Q.dv, y = c ? c.scrollTop : 0, f = document.activeElement, fk = f && f.dataset && f.dataset.a ? [f.dataset.a, f.dataset.p || ''] : null; const r = _r.apply(this, arguments); if (S.me && on()) { const n = document.querySelector('.lvh'); if (n && v === S.view) n.scrollTop = y; if (fk && document.activeElement === document.body) { const b = [...document.querySelectorAll('.chat [data-a]')].find(b => b.dataset.a === fk[0] && (b.dataset.p || '') === fk[1]); if (b) b.focus({ preventScroll: true }); else { const h = document.querySelector('.chat .tb h2'); if (h && v !== S.view) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } } } Q.dv = S.view; { const k = S.me ? S.me.id + S.view + (S.view === 'psi' && window.PSI ? PSI.state.tab + PSI.state.pid : '') + (S.view === 'psitalk' ? PSITALK.state.st : '') + (S.room ? S.room.peer : '') : ''; if (k !== Q.ek) { Q.ek = k; H.setAttribute('data-ent', ''); clearTimeout(Q.et); Q.et = setTimeout(() => H.removeAttribute('data-ent'), 750); } } deco(); return r; };
   // setas andam pela grade de ícones, na direção que se vê na tela
   document.addEventListener('keydown', e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], b = d && e.target.closest && e.target.closest('.lvi'); if (!b) return; const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let best = null, bd = 1e9; const sc = b.closest('.lvh,.lvs,.psi'); for (const o of sc.querySelectorAll('.lvi')) { if (o === b || !o.offsetParent) continue; const q = o.getBoundingClientRect(), dx = q.left + q.width / 2 - cx, dy = q.top + q.height / 2 - cy, m = d[0] ? dx * d[0] : dy * d[1], c = d[0] ? Math.abs(dy) : Math.abs(dx); if (m < 8) continue; const k = m + c * 3; if (k < bd) { bd = k; best = o; } } if (best) { e.preventDefault(); best.focus(); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } });
   // na edição saúde mental, a entrada abre na versão simples; o 3D continua a um toque na logo
   try { if (!localStorage.getItem('m3d_view')) fetch('/api/public/edicao').then(r => r.json()).then(j => { if (j.mental && !localStorage.getItem('m3d_view')) { localStorage.setItem('m3d_view', '2d'); if (!S.me && window.imersivo && document.body.classList.contains('imv-on')) imersivo.close(true); } }).catch(() => {}); } catch { /* sem armazenamento */ }
-  window.LEVE = { on, tile, grid, face, secs };
+  window.LEVE = { ov: l => { Q.ov = l; Q.at = Date.now(); }, on, tile, grid, face, secs };
 })();
 </script><script>/* psi.talk: palco central com prompt e voz. O médico conta o caso, confere o que foi entendido, recebe um rascunho em cartas e decide a conduta.
    O paciente conta como está e escolhe o que fazer. O prompt também abre qualquer função pelo nome. */
@@ -6265,7 +6338,7 @@ A.cwpdf = id => {
 .tpq{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;padding:4px 2px 10px;scrollbar-width:none}.tpq>article{flex:0 0 min(88%,520px);scroll-snap-align:center;min-width:0;margin:0}.tpq>article:first-child{margin-left:auto}.tpq>article:last-child{margin-right:auto}
 .tpi{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid #c5d3d6;background:#fff;color:#14262c;border-radius:14px;padding:12px;margin-top:8px;font-size:16px;line-height:1.4;min-height:48px}.tpi::before{content:"";flex:none;width:22px;height:22px;border:2px solid #4b6a70;border-radius:7px;margin-top:1px}.tpi[aria-pressed=true]{background:#ddf1ee;border-color:#14655c}.tpi[aria-pressed=true]::before{background:#14655c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 12l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat;border-color:#14655c}
 .tpa{background:#7a1a11;color:#fff;border-radius:16px;padding:14px 16px;width:100%;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.tpa.l{background:#ffe9b8;color:#4a3300}.tpa span{flex:1 1 240px;font-size:16px;line-height:1.4}.tpa a,.tpa button{min-height:44px;border-radius:12px;background:#fff;color:#7a1a11;font-weight:700;padding:10px 16px;text-decoration:none;border:0;font-size:16px}.tpa.l button{color:#4a3300}
-.tpn{display:flex;align-items:center;gap:12px}.tpn button{width:48px;height:48px;border-radius:50%;border:1.5px solid #ffffff66;background:#ffffff1c;color:#fff;font-size:20px;padding:0}.tpn button:disabled{opacity:.35}
+.tpw h4{margin:14px 0 2px;font-size:15px}.tpz{background:#fdf0c8;color:#4a3600;border-radius:12px;padding:10px 12px}@media(min-width:900px){.tps>.in:has(.tpq){max-width:1080px}.tpq{overflow:visible;align-items:start}.tpq>article{flex:1 1 0}.tps .tpn{display:none}}.tpn{display:flex;align-items:center;gap:12px}.tpn button{width:48px;height:48px;border-radius:50%;border:1.5px solid #ffffff66;background:#ffffff1c;color:#fff;font-size:20px;padding:0}.tpn button:disabled{opacity:.35}
 .tpm{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:#fff;background:#00000038;border-radius:99px;padding:6px 14px;border:0;min-height:40px}.tpd{background:#ffd58a;color:#3d2a00;border-radius:99px;font-size:13px;font-weight:700;padding:4px 12px}
 .tpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;width:100%}.tpg button{background:#fff;color:#14262c;border:0;border-radius:20px;padding:18px;display:grid;gap:4px;justify-items:center;font-size:15px}.tpg button b{font-size:24px}.tpg button:hover{box-shadow:0 0 0 4px #ffb59f}
 .tps .lvi{color:inherit}.tps .tpw .lvi{color:#14262c}.tpt{width:100%;border-collapse:collapse;font-size:15px}.tpt td{padding:10px 4px;border-top:1px solid var(--ln);vertical-align:middle}.tpr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--ln);align-items:center}.tpr:first-of-type{border-top:0}.okb{color:#17633a;font-weight:600}.nob{color:#8a2a1c;font-weight:600}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .okb{color:#7fdba6}:root:not([data-theme=light]) .nob{color:#ffab9c}}[data-theme=dark] .okb{color:#7fdba6}[data-theme=dark] .nob{color:#ffab9c}
@@ -6276,16 +6349,16 @@ A.cwpdf = id => {
   const temMic = () => !!T.dit || !!(T.cfg && T.cfg.pronto.audio && window.MediaRecorder && navigator.mediaDevices);
   const ch = () => `<div class="tpc" data-vxb>${VOX.tag('psitalk', 'tp-ch')}</div>`, form = ph => `<div class="tpf"><textarea id="tpq" rows="1" maxlength="6000" aria-label="${ES(ph)}" placeholder="${ES(T.ouv ? 'Estou ouvindo…' : ph)}">${V(T.txt)}</textarea>${temMic() ? `<button class="mic ${T.ouv ? 'on' : ''}" data-a="tpmic" aria-pressed="${T.ouv}" aria-label="${ES(T.ouv ? 'Parar de gravar' : 'Falar')}">${ic(T.ouv ? STOP : MIC, 24)}</button>` : ''}<button class="go" data-a="tpgo" aria-label="${ES('Enviar')}">${ic(GO, 24)}</button></div>`;
   const PH = () => med() ? 'Conte o caso ou diga o que quer abrir' : pac() ? 'Como você está hoje?' : 'O que você quer abrir?', b = (a, p, t, c = '', x = '') => `<button class="tpb ${c}" data-a="${a}" data-p="${p}" ${x}>${ES(t)}</button>`, chip = (t, v) => `<button data-a="tpex" data-p="${ES(v)}">${ES(t)}</button>`;
-  const CHIPS = () => med() ? [['Abrir agenda', 'abrir agenda'], ['Aplicar PHQ-9', 'aplicar phq-9'], ['Exemplo de caso', '*']] : pac() ? [['Quero conversar', 'conversar'], ['Respirar um pouco', 'exercícios'], ['Meu plano', 'meu plano']] : [['Agenda', 'abrir agenda'], ['Conversas', 'conversas']];
+  const CHIPS = () => med() ? [['Exemplo de caso', '*']] : [];
   const EX = 'Mulher de 42 anos, triste e sem vontade de nada há 3 meses, dorme mal e chora fácil. Usa sertralina 50 mg e clonazepam 2 mg. Nega ideação suicida. Está afastada do trabalho. Como faço o desmame do clonazepam?';
   const HI = () => pac() ? 'Pode me contar' : med() ? 'Conte o caso. Eu organizo.' : 'O que você precisa?';
-  const heroH = () => S.me && PSI.state.cfg && PSI.state.cfg.on ? `<section class="tph" aria-label="psi.talk">${dots(9)}${ch()}<h2>${ES(HI())}</h2>${form(PH())}<div class="tpk">${CHIPS().map(c => chip(...c)).join('')}</div></section>` : '';
+  const heroH = () => S.me && PSI.state.cfg && PSI.state.cfg.on ? `<section class="tph" aria-label="psi.talk">${dots(9)}${ch()}<h2>${ES(HI())}</h2>${form(PH())}${CHIPS().length ? `<div class="tpk">${CHIPS().map(c => chip(...c)).join('')}</div>` : ''}</section>` : '';
   /* ---------- palco ---------- */
   const NOME = { idade: 'Idade', sexo: 'Sexo', duracao: 'Há quanto tempo', sintomas: 'Sintomas', prejuizo: 'O que mudou na rotina', meds: 'Medicação em uso', seguranca: 'Segurança', pergunta: 'O que decidir' };
   const OPS = () => ({ idade: D().FAIXAS_ETARIAS.map(x => [x, x]), sexo: ['Feminino', 'Masculino', 'Outro'].map(x => [x, x]), duracao: ['Menos de 2 semanas', '2 semanas a 2 meses', '2 a 6 meses', 'Mais de 6 meses', 'Anos'].map(x => [x, x]), seguranca: Object.entries(T.cfg.seg), pergunta: [...D().DECISOES, 'Conduta geral'].map(x => [x, x]) });
   const val = k => k === 'sintomas' ? T.c.sintomas.join(', ') : k === 'seguranca' ? (T.cfg.seg[T.c.seguranca] || '') : T.c[k];
   const ajuda = () => `<div class="tpa" role="alert"><span><b>${ES('Se há perigo agora, ligue 192.')}</b> ${ES(pac() ? 'Se puder, fique perto de alguém de confiança.' : 'A pessoa não deve ficar sozinha.')}</span><a href="tel:192">192 SAMU</a><a href="tel:188">188 CVV</a></div>`;
-  const saldoH = () => med() && T.cfg ? `<button class="tpm" data-a="tpcar">${T.saldo == null ? '–' : T.saldo} ${ES('créditos')}</button>` : '', topo = () => `<div class="tpk">${demo() ? `<span class="tpd">${ES('Demonstração: casos fictícios')}</span>` : ''}${saldoH()}</div>`;
+  const saldoH = () => med() && T.cfg ? `<button class="tpm" data-a="tpcar">${T.saldo == null ? '–' : T.saldo} ${ES('créditos')}</button>` : '', topo = () => `<div class="tpk">${demo() ? `<span class="tpd">${ES('Demonstração: casos fictícios')}</span>` : ''}${T.pid && med() && T.st !== 'final' ? `<span class="tpm">${E(((S.con || []).find(c => c.id === T.pid) || {}).name || '')}</span>` : ''}${saldoH()}</div>`;
   function perguntaH(k) {
     const q = (T.cfg.faltas.find(f => f[0] === k) || [])[1] || NOME[k], o = OPS()[k];
     return `<section class="tpw"><h3 id="tph" tabindex="-1">${ES(q)}</h3>${o ? `<div class="tpo">${o.map(([v, t]) => `<button data-a="tpset" data-p="${k}|${ES(v)}" aria-pressed="${T.c[k] === v}">${ES(t)}</button>`).join('')}</div>` : `<textarea id="tpe" rows="3" aria-label="${ES(q)}">${V(val(k))}</textarea>`}<div class="tpk" style="margin-top:12px;justify-content:flex-start">${o ? '' : `<button data-a="tpsv" data-p="${k}" style="background:#14655c">${ES('Salvar')}</button>`}<button data-a="tppl" data-p="${k}" style="color:#14262c;border-color:#9fb3b8">${ES('Pular')}</button></div></section>`;
@@ -6293,15 +6366,9 @@ A.cwpdf = id => {
   const TEC = id => (D().INTERVENCOES.find(i => i.id === id) || {}).nome || id;
   function cartas() {
     const r = T.ras, li = (k, a) => a.map((t, i) => `<button class="tpi" data-a="tpsel" data-p="${k}|${i}" aria-pressed="${!!T.sel[k + i]}"><span>${E(t)}</span></button>`).join(''), tx = a => a.map(t => `<p style="margin-top:8px">${E(t)}</p>`).join(''), C = [];
-    C.push(['O caso em uma frase', `<p>${E(r.resumo)}</p>`]);
-    if (r.hipoteses.length) C.push(['Hipóteses para conferir', r.hipoteses.map(h => `<div style="margin-top:12px"><b>${E(h.nome)}</b><p>${E(h.porque)}</p><p class="mu">${ES('Conferir:')} ${E(h.conferir)}</p></div>`).join('')]);
-    if (r.agora.length) C.push(['Para hoje', `<p class="mu">${ES('Toque no que você vai adotar.')}</p>` + li('agora', r.agora)]);
-    if (r.tecnicas.length) C.push(['Sem remédio', `<p class="mu">${ES('Técnicas breves, com passo a passo em Técnicas.')}</p>` + li('tecnicas', r.tecnicas.map(TEC))]);
-    if (r.medicacao.length) C.push(['Medicação', `<p class="mu">${ES('Sem doses, de propósito. Confira bula, RENAME e REMUME.')}</p>` + li('medicacao', r.medicacao)]);
-    if (r.rede.length || r.retorno) C.push(['Rede e retorno', li('rede', r.rede) + (r.retorno ? li('retorno', [r.retorno]) : '')]);
-    if (r.perguntas.length) C.push(['Ainda vale perguntar', tx(r.perguntas)]);
-    if (T.rev && T.rev.alertas) C.push(['Segunda leitura', T.rev.alertas.length ? tx(T.rev.alertas) + `<p class="mu" style="margin-top:10px">${ES(demo() ? 'Exemplo.' : 'Feita por outro modelo de IA, para apontar falhas do rascunho.')}</p>` : `<p>${ES('Outro modelo de IA leu o rascunho e não apontou alertas. Isso não substitui a sua revisão.')}</p>`]);
-    if (r.fontes.length) C.push(['Diretrizes citadas', r.fontes.map(f => `<p style="margin-top:8px"><b>${E(f.nome)}</b><br><span class="mu">${ES(f.conhecida ? 'Diretriz reconhecida. Confirme o trecho no original.' : 'Não reconhecida. Verifique se existe antes de usar.')}</span></p>`).join('')]);
+    const al = T.rev && T.rev.alertas || [], g = (t, h) => h ? `<h4>${ES(t)}</h4>${h}` : '';
+    C.push(['O que você vai fazer', (al.length ? `<p class="tpz"><b>${ES('Segunda leitura:')}</b> ${al.map(x => E(x)).join(' ')}</p>` : '') + g('Hoje', li('agora', r.agora)) + g('Sem remédio', li('tecnicas', r.tecnicas.map(TEC))) + (r.medicacao.length ? g('Medicação', `<p class="mu">${ES('Sem doses, de propósito. Confira bula, RENAME e REMUME.')}</p>` + li('medicacao', r.medicacao)) : '') + g('Rede e retorno', li('rede', r.rede) + (r.retorno ? li('retorno', [r.retorno]) : ''))]);
+    C.push(['Por quê', `<p>${E(r.resumo)}</p>` + r.hipoteses.map(h => `<div style="margin-top:12px"><b>${E(h.nome)}</b><p>${E(h.porque)}</p><p class="mu">${ES('Conferir:')} ${E(h.conferir)}</p></div>`).join('') + g('Ainda vale perguntar', r.perguntas.length ? tx(r.perguntas) : '') + g('Diretrizes citadas', r.fontes.map(f => `<p style="margin-top:8px"><b>${E(f.nome)}</b><br><span class="mu">${ES(f.conhecida ? 'Diretriz reconhecida. Confirme o trecho no original.' : 'Não reconhecida. Verifique se existe antes de usar.')}</span></p>`).join('')) + (T.rev && T.rev.alertas && !al.length ? `<p class="mu" style="margin-top:10px">${ES('Outro modelo de IA leu o rascunho e não apontou alertas. Isso não substitui a sua revisão.')}</p>` : '')]);
     return C;
   }
   const ctaCaso = () => `<div class="tpk">${b('tppensar', '', `Pensar no caso${T.cfg.custos.psi_pensar ? ` · ${T.cfg.custos.psi_pensar} créditos` : ''}`, 'p')}${b('tpmais', '', 'Contar mais')}</div>`;
@@ -6310,7 +6377,7 @@ A.cwpdf = id => {
     caso: () => { const k = T.ed || T.falta[0], c = T.c, alerta = ['ideacao', 'plano'].includes(c.seguranca); return `${topo()}${ch()}<h2>${ES('Entendi assim')}</h2>${T.aviso ? `<p class="s" role="status">${ES(T.aviso)}</p>` : ''}${alerta ? `${c.seguranca === 'plano' ? ajuda() : ''}<div class="tpa l"><span>${ES('A segurança vem primeiro. Registre a avaliação de risco e o plano deste paciente.')}</span><button data-a="lvpsi" data-p="risco">${ES('Avaliar segurança')}</button></div>` : ''}${k ? perguntaH(k) : ''}${k ? '' : ctaCaso()}<div class="tpv">${Object.keys(NOME).map(x => `<button data-a="tped" data-p="${x}" class="${val(x) ? '' : 'f'}"><small>${ES(NOME[x])}</small><span>${val(x) ? E(val(x)) : ES('Tocar para informar')}</span></button>`).join('')}</div>${k ? ctaCaso() : ''}${consH()}`; },
     cartas: () => { const C = cartas(), i = Math.min(T.card, C.length - 1), n = Object.values(T.sel).filter(Boolean).length; return `${topo()}<h2>${ES('Um rascunho para você revisar')}</h2>${T.seg ? (T.seg.grau === 'urgente' ? ajuda() : '') + `<div class="tpa l" role="alert"><span>${ES(T.seg.texto)}</span>${T.seg.grau === 'perguntar' ? '' : `<button data-a="lvpsi" data-p="risco">${ES('Avaliar segurança')}</button>`}</div>` : ''}<div class="tpq" id="tpdeck" tabindex="0" role="group" aria-label="${ES('Cartas do rascunho')}">${C.map(([t, h]) => `<article class="tpw"><h3>${ES(t)}</h3>${h}</article>`).join('')}</div><div class="tpn"><button data-a="tpcd" data-p="-1" aria-label="${ES('Anterior')}">‹</button><span id="tpcn">${i + 1} ${ES('de')} ${C.length}</span><button data-a="tpcd" data-p="1" aria-label="${ES('Próxima')}">›</button></div><div class="tpk">${b('tpfim', '', n ? `Montar conduta com ${n} ${n > 1 ? 'itens' : 'item'}` : 'Escrever a conduta', 'p')}${b('tpvolta', 'caso', 'Voltar ao caso')}</div><p class="s">${ES('Gerado por IA: pode errar. A decisão é sua.')}</p>`; },
     final: () => { const ps = (S.con || []).filter(c => c.role === 'paciente'), p = ps.find(x => x.id === T.pid); return `${topo()}<h2>${ES('Sua conduta')}</h2>${p ? `<div class="tpk"><span class="tpm">${E(p.name)}</span>${b('tppac', '', 'Trocar paciente')}</div><section class="tpw"><label for="tpco"><b>${ES('Texto que será registrado')}</b></label><textarea id="tpco" rows="9">${V(T.cond)}</textarea><label for="tpdi" style="display:block;margin-top:12px"><b>${ES('Diretriz que sustenta')}</b></label><input id="tpdi" maxlength="300" value="${V(T.dir)}"><div class="tpo" style="margin-top:8px">${T.ras.fontes.filter(f => f.conhecida).map(f => `<button data-a="tpdir" data-p="${V(f.nome)}">${E(f.nome)}</button>`).join('')}</div><button class="tpi" data-a="tphist" aria-pressed="${T.hist}"><span>${ES('Incluir na história clínica, que o paciente também vê')}</span></button></section><div class="tpk">${b('tpreg', '', 'Registrar conduta', 'p')}${b('tpvolta', 'cartas', 'Voltar às cartas')}</div>` : `<section class="tpw"><h3>${ES('Para qual paciente?')}</h3>${LEVE.grid(ps.map(c => LEVE.tile('tppac', c.id, LEVE.face(c), E(c.name))))}</section>${b('tpvolta', 'cartas', 'Voltar às cartas')}`}`; },
-    feito: () => `${ch()}<h2>${ES('Conduta registrada')}</h2><div class="tpk">${b('lvpsi', 'esc', 'Aplicar escala')}${b('lvpsi', 'risco', 'Avaliar segurança')}${b('lvpsi', 'plano', 'Plano de segurança')}${b('tpnovo', '', 'Novo caso', 'p')}</div>`,
+    feito: () => `${ch()}<h2>${ES('Conduta registrada')}</h2><div class="tpk">${T.pid ? b('psicare', T.pid, 'Voltar para a pessoa', 'p') : ''}${b('tpnovo', '', 'Novo caso')}</div>`,
     carteira: () => `${topo()}<h2>${ES('Créditos')}</h2><p class="s">${demo() ? ES('Na demonstração a compra é simulada: nada é cobrado.') : T.cfg.stripeTeste ? ES('Pagamento em modo de teste: nenhuma cobrança é real.') : ES('Pagamento pelo Stripe. Você volta para cá ao terminar.')}</p>${T.cfg.pronto.pagamento ? `<div class="tpg">${T.cfg.pacotes.map(p => `<button data-a="tpbuy" data-p="${ES(p.id)}"><b>${p.credits}</b><span>${ES('créditos')}</span><strong>${brl(p.amount_cents)}</strong></button>`).join('')}</div>` : `<p>${ES('A compra ainda não foi configurada. Fale com o administrador.')}</p>`}<p class="s">${ES(`Organizar o relato: ${T.cfg.custos.psi_captura || 0}. Rascunho com segunda leitura: ${T.cfg.custos.psi_pensar || 0}. Ditado: ${T.cfg.custos.psi_audio || 0}. Se a IA falhar, o crédito volta. O saldo vale só no psi.talk.`)}</p>${b('tpnovo', '', 'Voltar')}`,
     paciente: () => { const pr = (S.con || []).filter(c => HLT(c.role)); return `${ch()}${T.risco ? ajuda() : ''}<h2>${ES(T.risco ? 'Obrigado por contar. Isso é importante.' : 'Obrigado por contar')}</h2><section class="tpw"><p>${E(T.txt)}</p></section><h2 style="font-size:20px">${ES('O que você quer fazer com isso?')}</h2><div class="tpk">${pr.map(c => `<button class="tpb p" data-a="tpenv" data-p="${c.id}">${ES('Enviar para')} ${E(c.name)}</button>`).join('')}${b('lvpsi', 'phq9', 'Responder sobre meu humor')}${b('lvpsi', 'iv', 'Fazer um exercício')}${b('lvpsi', 'plano', 'Abrir meu plano')}${b('tpnovo', '', 'Escrever outra coisa')}</div><p class="s">${ES('As mensagens não são acompanhadas 24 horas. O que você escreveu ainda não foi enviado.')}</p>`; }, enviado: () => `${ch()}${T.risco ? ajuda() : ''}<h2>${ES('Mensagem enviada')}</h2><p class="s">${ES('Seu profissional pode demorar a responder.')}</p>${b('tpnovo', '', 'Voltar', 'p')}` };
   const consH = () => T.cfg && !demo() && !T.cfg.aiConsent ? `<div class="tpa l"><span>${ES(pac() ? 'Para falar em vez de digitar, autorize o envio do seu áudio ao serviço de transcrição. Ele não fica guardado aqui.' : 'Para usar a IA, autorize o envio do relato, sem os nomes que eu reconhecer, aos provedores configurados. O áudio vai como gravado: não diga nomes.')}</span><button data-a="tpcons">${ES('Autorizar')}</button></div>` : '';
@@ -6323,8 +6390,8 @@ A.cwpdf = id => {
   const nome = q => (S.con || []).find(c => { const p = sa(c.name).split(/\s+/).filter(x => x.length > 2 && !/^(dra?|dr)\.?$/.test(x)); return p.length && new RegExp('\\b' + p[0].replace(/[^a-z]/g, '') + '\\b').test(q); });
   async function comando(txt) {
     const q = sa(txt).replace(/[.!?]+$/, ''); if (q.length > 70) return false; const c = nome(q), vb = /^(abr|ver|mostr|ir |ir$|quero|aplic|cham|convers|fal|registr|avali|faz|agend|prontuario|meu|minha)/.test(q), psi = async k => { if (c && c.role === 'paciente' && !pac()) await PSI.setPid(c.id); await A.lvpsi(k); return true; };
-    if (/phq|gad|escala|questionario/.test(q)) return psi(pac() ? (/gad|ansied/.test(q) ? 'gad7' : 'phq9') : 'esc'); if (c && /prontuario|historia|evolucao/.test(q)) { await A.lvcon('pront'); await A.lvpeer(c.id); return true; } if (c && /^(convers|fal|mensag|abr\w* conversa|escrev)/.test(q)) { await A.peer(c.id); return true; }
-    if (vb && /risco|avaliar seguranca/.test(q) && !pac()) return psi('risco'); if (/plano( de seguranca)?$/.test(q) && (vb || q.length < 22)) return psi('plano'); if (/^(quero )?(respirar|exercicio)/.test(q) || (vb && /exercicio|tecnica|respira/.test(q))) return psi('iv'); if (pac() && /^(preciso de )?ajuda/.test(q)) return psi('ajuda'); if (/^credito|comprar credito/.test(q) && med()) { await abrir('carteira'); return true; }
+    if (/phq|gad|escala|questionario/.test(q)) return psi(/gad|ansied/.test(q) ? 'gad7' : pac() || (c && /phq/.test(q)) ? 'phq9' : 'esc'); if (c && c.role === 'paciente' && HLT(S.me.role) && q.length < 40 && (q.replace(/^(abrir?|ver) /, '').split(' ').length <= sa(c.name).split(/\s+/).length)) { await A.psicare(c.id); return true; } if (c && /prontuario|historia|evolucao/.test(q)) { await A.lvcon('pront'); await A.lvpeer(c.id); return true; } if (c && /^(convers|fal|mensag|abr\w* conversa|escrev)/.test(q)) { await A.peer(c.id); return true; }
+    if ((vb || q.length < 26) && /^(avali\w* )?(o )?(risco|seguranca)\b|avaliar seguranca|risco/.test(q) && !pac()) return psi('risco'); if (/plano( de seguranca)?$/.test(q) && (vb || q.length < 22)) return psi('plano'); if (/^(quero )?(respirar|exercicio)/.test(q) || (vb && /exercicio|tecnica|respira/.test(q))) return psi('iv'); if (pac() && /^(preciso de )?ajuda/.test(q)) return psi('ajuda'); if (/^credito|comprar credito/.test(q) && med()) { await abrir('carteira'); return true; }
     if (!(vb || q.length < 22)) return false; const w = q.replace(/^(abrir?|ver|mostrar?|ir para|ir|quero|o|a|os|as|meu|minha) /g, '').replace(/^(o|a|os|as) /, ''), t = LEVE.secs().flatMap(s => s[1]).find(x => sa(x[3]) === w || (w.length > 3 && sa(x[3]).startsWith(w.replace(/s$/, '').replace(/ar$/, 'a')))); if (t && A[t[0]] && t[0] !== 'out') { await A[t[0]](t[1]); return true; } return false;
   }
   /* ---------- fluxo ---------- */
@@ -6344,7 +6411,7 @@ A.cwpdf = id => {
       const ant = T.junta ? T.c.queixa + '. ' : ''; ir('pensando', 'Organizando o que você contou…'); try { const r = await api('/psitalk/captar', { m: 'POST', b: { texto: ant + t } }); saldo(r); Object.assign(T, { c: r.campos, falta: r.faltando, aviso: r.aviso || (r.retirados ? `Retirei ${r.retirados} dado(s) que podiam identificar a pessoa.` : ''), risco: r.risco, txt: '', junta: false, ed: '', ras: null, sel: {}, card: 0 }); ir('caso'); } catch (e) { T.junta = false; falha(e, 'inicio'); }
     }),
     tped: k => { T.ed = k; render(); foco(); }, tpset: p => { const i = p.indexOf('|'), k = p.slice(0, i); T.c[k] = p.slice(i + 1); fecha(k); }, tppl: k => fecha(k), tpsv: k => { const v = $('#tpe').value.trim(); T.c[k] = k === 'sintomas' ? v.split(/[,;\n]/).map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, 16) : v.slice(0, k === 'meds' ? 600 : k === 'duracao' ? 80 : 300); fecha(k); },
-    tpmais: () => { T.junta = true; T.txt = ''; ir('inicio'); const t = $('#tpq'); if (t) setTimeout(() => t.focus(), 20); }, tpnovo: () => { Object.assign(T, N(), { junta: false }); ir('inicio'); }, tpvolta: s => ir(s),
+    tpmais: () => { T.junta = true; T.txt = ''; ir('inicio'); const t = $('#tpq'); if (t) setTimeout(() => t.focus(), 20); }, tpnovo: () => { Object.assign(T, N(), { junta: false, pid: null }); ir('inicio'); }, tpde: id => run(async () => { if (T.pid !== id) Object.assign(T, N(), { junta: false }); T.pid = id; await abrir(); const q = $('#tpq'); if (q) setTimeout(() => q.focus(), 20); }), tpvolta: s => ir(s),
     tppensar: () => run(async () => { ir('pensando', demo() ? 'Montando um exemplo…' : T.cfg.segundaLeitura ? 'Pensando no caso e pedindo uma segunda leitura…' : 'Pensando no caso…'); try { const r = await api('/psitalk/pensar', { m: 'POST', b: { campos: T.c, patientId: demo() ? null : T.pid } }); saldo(r); Object.assign(T, { ras: r.rascunho, rev: r.revisao, seg: r.seguranca, sel: {}, card: 0, cond: '', dir: '' }); ir('cartas'); } catch (e) { falha(e, 'caso'); } }),
     tpsel: p => { const k = p.replace('|', ''), d = $('#tpdeck'), x = d ? d.scrollLeft : 0; T.sel[k] = !T.sel[k]; T.cond = ''; render(); const n = $('#tpdeck'); if (n) { n.style.scrollSnapType = 'none'; n.scrollLeft = x; n.style.scrollSnapType = ''; } const f = document.querySelector(`[data-a=tpsel][data-p="${p}"]`); if (f) f.focus({ preventScroll: true }); },
     tpcd: d => { const e = $('#tpdeck'); if (!e) return; T.card = Math.max(0, Math.min(e.children.length - 1, T.card + +d)); e.children[T.card].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); cont(); },
@@ -6387,30 +6454,13 @@ A.cwpdf = id => {
   const _al = afterLogin; afterLogin = async function () { Object.assign(T, N(), { cfg: null, adm: null, saldo: null, pid: null, junta: false, ouv: false }); const r = await _al.apply(this, arguments); await cfg().catch(() => {});
     const u = new URLSearchParams(location.search), ref = u.get('ref'); if (u.get('psitalk') && ref && med()) { history.replaceState(null, '', location.pathname); if (u.get('psitalk') === 'ok') (async () => { for (let i = 0; i < 8; i++) { const x = await api('/psitalk/pedido/' + encodeURIComponent(ref)).catch(() => null); if (x && x.status === 'pago') { T.saldo = x.saldo; await abrir('carteira'); return toast('Pagamento confirmado. Créditos liberados.'); } await new Promise(k => setTimeout(k, 2500)); } toast('O pagamento ainda não foi confirmado. Os créditos entram assim que o Stripe avisar.'); })(); else toast('Compra cancelada. Nada foi cobrado.'); } return r; };
   const _r = render; render = function () { const f = document.activeElement && document.activeElement.id, p = f === 'tpq' ? document.activeElement.selectionStart : null, r = _r.apply(this, arguments); if (f === 'tpq') { const q = $('#tpq'); if (q) { q.value = T.txt; q.focus({ preventScroll: true }); try { q.setSelectionRange(p, p); } catch { /* ok */ } } } if (T.mood) humor(T.mood, T.lvl); return r; };
-  window.PSITALK = { state: T, heroH, admH, loadAdm: cadm, abrir };
+  window.PSITALK = { dots,  state: T, heroH, admH, loadAdm: cadm, abrir };
 })();
-</script><script>/* Guia da demonstração da edição saúde mental */
-(function(){'use strict';window.__keep=1;const w=t=>new Promise(r=>setTimeout(r,t));
+</script><script>/* Entrada da demonstração: escolha do papel, sem senha. A ajuda fica em public/help.js e só abre a pedido. */
+(function(){'use strict';window.__keep=1;
 async function as(email){if(window.__as!==email||!S.me){await api('/login',{m:'POST',b:{email,password:'x'}});S.me=await api('/me');window.__as=email;Object.assign(S,{view:'chat',room:null,sel:null,draft:null,pp:null,nofocus:false,focusP:null,tab:'res',np:true});await afterLogin()}S.np=true;S.lo=0;render()}
-const M='medico@demo.com',Pt='paciente@demo.com',go=async(e,t,p)=>{await as(e);if(p){await PSI.setPid(p)}PSI.state.tab=t;await A.view('psi');await w(150)};
-const casa=async(e,sel)=>{await as(e);A.lvhome();await w(150)};
-const ST=[
-{t:'psi.talk',side:'l',why:'Demonstração',x:'Conte o caso por texto ou voz e receba um rascunho para revisar. Todas as funções também estão em ícones 3D. <b>Pessoas e dados são fictícios</b> e nada é salvo.',e:['Avance pelas etapas ou feche o guia e explore.'],go:async()=>{window.__as=null;S.me=null;render()}},
-{t:'Tudo na primeira tela',why:'Médica',sel:['.lvh'],x:'Cada ícone abre uma função com um toque. Passe o mouse ou toque para ver a animação. Com o teclado, use Tab e as setas.',e:['Feche o guia e toque em qualquer ícone.'],go:()=>casa(M)},
-{t:'O prompt central',why:'Médica',sel:['.tph'],x:'Conte um caso ou diga o que quer abrir. “Prontuário da Sofia” e “abrir agenda” também funcionam. O microfone aparece onde o navegador permite.',e:['Toque em “Exemplo de caso” e envie.'],go:()=>casa(M)},
-{t:'Conferir o que foi entendido',why:'Um toque por resposta',sel:['.tpw','.tps'],x:'O relato vira campos prontos. O que falta é perguntado uma coisa por vez, começando pela segurança.',e:['Responda à pergunta ou toque em um campo para corrigir.'],go:async()=>{await as(M);PSITALK.state.txt='Homem de 35 anos, ansioso, com palpitação e insônia há 2 meses, bebe para dormir.';await A.tpgo();await w(200)}},
-{t:'Rascunho em cartas',why:'IA de exemplo',sel:['.tpq','.tps'],x:'Deslize as cartas e toque só no que vai adotar. Uma segunda leitura aponta falhas. Doses ficam de fora de propósito.',e:['Marque itens e monte a conduta.'],go:async()=>{await as(M);if(!PSITALK.state.c){PSITALK.state.txt='Homem de 35 anos, ansioso, com palpitação e insônia há 2 meses, bebe para dormir.';await A.tpgo()}await A.tppensar();await w(200)}},
-{t:'Créditos',why:'Compra simulada',sel:['.tpg','.tps'],x:'Pacotes com os mesmos valores do appet. Aqui nada é cobrado; na versão oficial o pagamento é pelo Stripe.',e:['Toque em um pacote.'],go:async()=>{await as(M);await A.tpcar();await w(200)}},
-{t:'Quem precisa de atenção',why:'Médica',sel:['.lva'],x:'O aviso de segurança vem antes de tudo e leva à lista de pacientes por prioridade.',e:['Toque no aviso.'],go:()=>casa(M)},
-{t:'Escolher a pessoa',why:'Conversas e prontuário',sel:['.lvh'],x:'Pacientes, equipe e canais também são ícones.',e:['Toque em Sofia para abrir a conversa.'],go:async()=>{await as(M);await A.lvcon('chat');await w(150)}},
-{t:'Tudo do paciente à mão',why:'Saúde mental',sel:['.psi'],x:'A faixa de ícones troca de função sem voltar ao início e sem perder o paciente escolhido.',e:['Alterne entre Escalas, Risco e Técnicas.'],go:()=>go(M,'esc','u2')},
-{t:'Uma pergunta por vez',why:'Paciente',sel:['.psi'],x:'As escalas mostram uma pergunta por tela, com quatro respostas grandes e revisão antes do envio.',e:['Responda uma pergunta.'],go:async()=>{await as(Pt);await A.lvpsi('phq9');await w(150)}},
-{t:'A tela do paciente',why:'Paciente',sel:['.lvh'],x:'Menos ícones, maiores, com “Ajuda agora” sempre à vista.',e:['Abra “Exercícios” e depois “Respiração”.'],go:()=>casa(Pt)},
-{t:'Versão e credenciais',why:'Administrador',sel:['.psi'],x:'A versão oficial usa as credenciais do arquivo comum m3d, o mesmo do appet. Aqui o administrador testa chaves, escolhe a ordem dos modelos e libera ou suspende médicos.',e:[],go:async()=>{await as('admin@demo.com');await A.view('psi');await w(300)}},
-{t:'Acessibilidade',why:'Para todos',sel:['.lvh'],x:'Texto maior, alto contraste, parar animações e ouvir a tela. A “Visão completa” traz de volta a interface de antes.',e:['Ligue o alto contraste.'],go:async()=>{await as(M);A.lvacc();await w(150)}}];
 const QL=[['medico@demo.com','Médica','contato1'],['paciente@demo.com','Paciente','contato'],['admin@demo.com','Administrador','cfg']],_lg=loginH;
-loginH=function(){return _lg().replace('</form>','</form><div class="ql"><b>Entrar na demonstração</b><span class="mu">Pessoas e dados fictícios. A API é simulada.</span>'+QL.map(([u,n,i])=>`<button type="button" class="qlb" data-vxb data-a="qlogin" data-p="${u}">${VOX.tag(i)}<b>${n}</b></button>`).join('')+'</div>')};
+loginH=function(){return _lg().replace('</form>','</form><div class="ql"><b>Entrar na demonstração</b><span class="mu">Pessoas e dados fictícios. A API é simulada.</span>'+QL.map(([u,n,i])=>`<button type="button" class="qlb" data-vxb data-a="qlogin" data-p="${u}">${VOX.tag(i)}<b>${n}</b></button>`).join('')+'<button type="button" class="qlb" data-vxb data-a="guiar">'+VOX.tag('guia')+'<b>Ver como funciona</b></button></div>')};
 A.qlogin=u=>run(async()=>{window.__as=null;S.me=null;await as(u);A.lvhome()});
-const c=document.createElement('style');c.textContent='.ql{margin-top:16px;border-top:1px dashed var(--ln);padding-top:12px;display:grid;gap:6px;padding-bottom:150px}.qlb{text-align:left;min-height:44px}.qlb:hover{border-color:var(--ac);background:var(--ac2)}@media(max-width:820px){#hbox .bd{max-height:30vh}}';document.head.append(c);
-setTimeout(()=>HELP.run(ST,{title:'Guia',reopen:true,fab:true}),500)})();
+const c=document.createElement('style');c.textContent='.ql{margin-top:16px;border-top:1px dashed var(--ln);padding-top:12px;display:grid;gap:6px;padding-bottom:210px}.qlb{text-align:left;min-height:44px}.qlb:hover{border-color:var(--ac);background:var(--ac2)}';document.head.append(c);})();
 </script></body></html>

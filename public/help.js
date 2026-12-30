@@ -1,114 +1,129 @@
-/* Ajuda e guia passo a passo.
-   - Evidencia a área explicada: o resto da tela fica com overlay e desfoque; a área em foco continua clicável.
-   - O descritivo aparece junto da área em foco. Dois cliques fora da caixa (e fora da área em foco) fecham o guia.
-   - Reabre pelo botão de ajuda (?) do menu, pelo botão flutuante ou com Alt+G.
-   Usado pelo app instalado (HELP.runApp) e pelo HTML de demonstração (HELP.run com os passos da demonstração). */
+/* Ajuda em balões de quadrinhos.
+   - Só aparece quando a pessoa pede: botão "?", ícone Guia ou Alt+G. Nada abre sozinho.
+   - Um balão por vez, com a seta apontando para o item em evidência na tela em que a pessoa está.
+   - Qualquer clique fora do balão fecha. Se o clique for no item em evidência, ele também funciona.
+   Os passos são escolhidos pelo que está visível: a lista P cobre todas as telas. */
 (function () {
   'use strict';
   const E = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const css = document.createElement('style');
-  css.textContent = `.hp{position:fixed;z-index:68;background:rgba(8,15,24,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);cursor:pointer}.hp.nob{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(8,15,24,.38)}
-#hring{position:fixed;z-index:69;pointer-events:none;border-radius:12px;border:2px solid #7fe3ff;box-shadow:0 0 0 3px rgba(127,227,255,.25),0 0 22px 4px rgba(127,227,255,.55);animation:hpulse 1.8s ease-in-out infinite}
-@keyframes hpulse{50%{box-shadow:0 0 0 6px rgba(127,227,255,.12),0 0 30px 8px rgba(127,227,255,.35)}}
-#hbox{position:fixed;z-index:70;width:min(380px,calc(100vw - 24px));background:#0e1621;color:#e8f1f4;border:1px solid #5eb5f7aa;border-radius:16px;box-shadow:0 12px 40px #000a;font:14px/1.45 Inter,system-ui,sans-serif}
-#hbox .th{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer}#hbox .th b{flex:1}
-#hbox button{font:inherit;color:inherit;border:1px solid #ffffff44;background:#ffffff14;border-radius:10px;padding:6px 12px;cursor:pointer;min-height:36px}
-#hbox button.pri{background:#1f88c0;border-color:#5eb5f7;font-weight:600}#hbox button:disabled{opacity:.4;cursor:default}
-#hbox .bd{padding:0 14px 12px;max-height:52vh;overflow:auto}#hbox h2{font-size:16px;margin:2px 0 6px}#hbox .why{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fd0ff}
-#hbox ul{margin:6px 0;padding-left:18px;color:#cfe3ea}#hbox .pg{height:4px;background:#ffffff22;border-radius:2px;margin:0 14px 8px}#hbox .pg i{display:block;height:100%;background:#4bab9d;border-radius:2px;transition:width .4s}
-#hbox .nv{display:flex;gap:8px;padding:0 14px 12px;flex-wrap:wrap}#hbox .nv .sp{flex:1}#hbox select{width:100%;margin:0 0 8px;padding:6px;border-radius:8px;background:#17212b;color:#fff;border:1px solid #ffffff33}
-#hbox .hint{margin:0 14px 10px;padding:7px 10px;border-radius:10px;background:#f1c40f22;border:1px solid #f1c40f88;color:#ffe9a6;font-size:13px}
-#hbox :focus-visible,#helpfab:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
-#helpfab{position:fixed;right:16px;bottom:16px;z-index:60;display:none;align-items:center;gap:8px;font:600 14px Inter,system-ui,sans-serif;color:#fff;background:#1f88c0;border:1px solid #5eb5f7;border-radius:99px;padding:10px 16px;cursor:pointer;box-shadow:0 6px 20px #0006}
-@media (prefers-reduced-motion:reduce){#hring{animation:none}#hbox .pg i{transition:none}}`;
+  css.textContent = `.hp{position:fixed;z-index:200005;background:transparent;cursor:pointer}
+#hring{position:fixed;z-index:200004;pointer-events:none;border-radius:16px;border:3px solid #ffcb45;box-shadow:0 0 0 3px #14202b,0 0 0 200vmax rgba(8,15,24,.5)}
+#htail{position:fixed;inset:0;width:100%;height:100%;z-index:200013;pointer-events:none;overflow:visible}#htail path{fill:#fffdf4;stroke:#14202b;stroke-width:3;stroke-linejoin:round}
+#hbox{position:fixed;z-index:200012;box-sizing:border-box;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fffdf4 radial-gradient(#ffcb4540 1.3px,transparent 1.500px) 0 0/9px 9px;color:#14202b;border:3px solid #14202b;border-radius:26px;box-shadow:6px 6px 0 #14202b;padding:16px 18px 14px;font:16px/1.45 Inter,system-ui,sans-serif}
+#hbox[hidden],#htail[hidden],#hring[hidden],.hp[hidden]{display:none}#hbox.pop{animation:hpop .24s cubic-bezier(.3,1.5,.6,1)}@keyframes hpop{from{transform:scale(.86);opacity:0}}
+#hbox h2{font-size:18px;line-height:1.25;margin:0 0 4px;font-weight:800;padding-right:40px;color:inherit}#hbox p{margin:0}
+#hbox .hx{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:inherit;font-size:24px;line-height:1;padding:0;border-radius:50%;cursor:pointer}
+#hbox .hn{display:flex;align-items:center;gap:8px;margin-top:12px}#hbox .hn span{flex:1;font-size:14px;color:#4a5661}
+#hbox .hn button{font:700 15px Inter,system-ui,sans-serif;min-height:44px;padding:6px 16px;border:2.500px solid #14202b;border-radius:14px;background:#fff;color:#14202b;cursor:pointer}#hbox .hn .pri{background:#ffcb45}
+#hbox :focus-visible{outline:3px solid #0b4f8a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#hbox.pop{animation:none}}[data-lvs] #hbox.pop{animation:none}`;
   document.head.append(css);
-  const panes = [0, 1, 2, 3].map(() => { const d = document.createElement('div'); d.className = 'hp'; d.hidden = true; d.setAttribute('aria-hidden', 'true'); document.body.append(d); return d; });
-  const ring = document.createElement('div'); ring.id = 'hring'; ring.hidden = true; document.body.append(ring);
-  const box = document.createElement('div'); box.id = 'hbox'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Guia passo a passo'); document.body.append(box);
-  const fab = document.createElement('button'); fab.id = 'helpfab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Abrir a ajuda e o guia passo a passo');
-  fab.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1-1.5 2M12 17v.5"/></svg><span>Ajuda</span>'; document.body.append(fab);
+  const mk = (tag, id) => { const d = document.createElement(tag); if (id) d.id = id; d.hidden = true; document.body.append(d); return d; };
+  const panes = [0, 1, 2, 3].map(() => { const d = mk('div'); d.className = 'hp'; d.setAttribute('aria-hidden', 'true'); return d; }), ring = mk('div', 'hring'), box = mk('div', 'hbox');
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'hbt');
+  const NS = 'http://www.w3.org/2000/svg', tail = document.createElementNS(NS, 'svg'), tp = document.createElementNS(NS, 'path'); tail.id = 'htail'; tail.setAttribute('aria-hidden', 'true'); tail.setAttribute('hidden', ''); tail.append(tp); document.body.append(tail);
 
-  let cfg = null, i = 0, open = true, shown = false, side = 'l', outside = 0, outT = 0, raf = 0, lastKey = '';
-  const pad = 8, qs = s => { try { return document.querySelector(s); } catch { return null; } };
-  function target(s) {
-    if (!s) return null; const list = Array.isArray(s) ? s : [s];
-    for (const x of list) { const el = typeof x === 'function' ? x() : qs(x); if (!el) continue; const r = el.getBoundingClientRect(); if (r.width > 8 && r.height > 8 && getComputedStyle(el).visibility !== 'hidden') return el; }
-    return null;
+  const role = () => typeof S !== 'undefined' && S.me ? S.me.role : '', pac = () => role() === 'paciente', V = () => typeof S === 'undefined' ? '' : (S.me ? S.me.id : '') + '|' + S.view + '|' + (S.room || '') + '|' + (window.PSI ? PSI.state.tab : '') + '|' + (S.view === 'psitalk' && window.PSITALK ? PSITALK.state.st : '');
+  const lv = k => `.lvh [data-a=lvpsi][data-p=${k}]`;
+  // [seletor, título, explicação]. A ordem é a dos passos.
+  const P = [
+    ['.login form', 'Entrar', 'Use o seu usuário ou e-mail e a senha.'],
+    ['.ql', 'Escolha um papel', 'Na demonstração não há senha. Entre como médica, paciente ou administrador e veja a tela de cada um.'],
+    ['#psihelp', 'Ajuda agora', 'Funciona sem entrar na conta. Mostra 192 e 188 na hora.'],
+    ['.tpf', () => pac() ? 'Conte como você está' : 'Conte aqui', () => pac() ? 'Escreva do seu jeito. Nada é enviado antes de você escolher.' : 'Escreva o caso ou o que quer abrir, como “agenda” ou “prontuário da Sofia”.'],
+    ['.tpf .mic', 'Prefere falar?', 'Toque, fale e toque de novo para parar. O texto aparece na caixa para você conferir.'],
+    ['.tph .tpk', 'Exemplo', 'Preenche a caixa com um caso fictício para você testar.'],
+    ['.lvh [data-a=psicare]', 'As pessoas primeiro', 'Um toque abre tudo da pessoa, já com o próximo passo. Quem precisa de atenção vem na frente.'],
+    [lv('phq9'), 'Como estou', 'Nove perguntas, uma por tela. Leva cerca de dois minutos.'],
+    [lv('ajuda'), 'Ajuda agora', 'Telefones de emergência e o seu plano para momentos difíceis, juntos.'],
+    ['[data-a=lvmais]', 'Mais', 'As outras funções ficam guardadas aqui.'],
+    // psi.talk
+    ['.tps .tpa', 'Segurança', 'Este aviso vem de regras fixas, não da IA. Resolva antes de seguir.'],
+    ['.tps .tpw .tpo', 'Uma pergunta por vez', 'Toque na resposta. Se não souber, use Pular.'],
+    ['.tpv', 'O que eu entendi', 'Confira cada campo. Toque para corrigir ou completar.'],
+    ['[data-a=tppensar]', 'Pensar no caso', 'Gera um rascunho e uma segunda leitura. O custo em créditos está no botão.'],
+    ['.tpq', 'Cartas do rascunho', 'Deslize para o lado. Toque só no que você vai adotar.'],
+    ['.tpn', 'Passar as cartas', 'As setas fazem o mesmo que deslizar.'],
+    ['[data-a=tpfim]', 'Montar a conduta', 'Leva o que você marcou para um texto que você pode editar.'],
+    ['#tpco', 'Seu texto', 'Edite à vontade. Só isto será registrado.'],
+    ['#tpdi', 'Diretriz', 'Informe a fonte que sustenta a conduta.'],
+    ['[data-a=tpreg]', 'Registrar', 'Guarda a conduta no prontuário, com data e autor.'],
+    ['.tpg', 'Pacotes de créditos', 'Toque em um pacote para comprar.'],
+    ['.tps [data-a=tpcar]', 'Seu saldo', 'Mostra quantos créditos restam. Toque para comprar.'],
+    // telas de saúde mental
+    ['.cnb', 'Próximo passo', 'Eu olho escalas, avaliações e plano e digo o que falta.'],
+    ['#psiseg', 'Segurança', 'Avaliação e plano num só lugar. Um botão salva tudo. A prioridade é decisão sua.'],
+    ['.cne', 'Escalas', 'O gráfico mostra a evolução. Aplicar leva a uma pergunta por tela.'],
+    ['.cnn.c', 'Mais sobre a pessoa', 'Técnicas, rede e registros abrem aqui mesmo.'],
+    ['#psi-pid', 'Paciente', 'Tudo nesta tela é desta pessoa. Troque aqui.'],
+    ['.psi .lvp', 'Progresso', 'Quanto já foi respondido.'],
+    ['.psi .lvg.two', 'Escolha uma resposta', 'Um toque responde e passa para a próxima. Dá para voltar e revisar antes de enviar.'],
+    ['.psi :not(.cne)>[data-a=psiscale]:not(.cnp)', 'Aplicar a escala', 'Uma pergunta por tela. O resultado entra no gráfico.'],
+    ['.psi label.ck', 'O que está presente', 'Pergunte com calma e marque o que ouvir.'],
+    ['.psi .psil', 'Prioridade', 'A decisão é sua. Cada opção diz o próximo passo.'],
+    ['.psi .lvg.three', 'Toque para abrir', 'Cada ícone abre uma parte logo abaixo.'],
+    ['.psi [data-a=psiopen]', 'Lista por prioridade', 'Quem precisa de atenção vem primeiro. Toque para abrir.'],
+    // conversa e demais telas
+    ['#lvf', 'Buscar', 'Digite parte do nome.'],
+    ['.lvh [data-a=lvpeer]', 'Escolha a pessoa', 'Toque para abrir.'],
+    ['.chat .msgs', 'Conversa', 'As mensagens desta pessoa ficam aqui.'],
+    ['.chat .in textarea,.chat .in input,.chat [placeholder^=Enviar]', 'Escrever', 'Digite e envie. Os botões ao lado anexam e gravam.'],
+    ['[data-a=lvz]', 'Tamanho do texto', 'Três tamanhos. Toque para alternar.'],
+    ['[data-a=lvct]', 'Alto contraste', 'Cores mais fortes para ler melhor.'],
+    // visão completa
+    ['html:not([data-lv]) .rail', 'Seções', 'Cada ícone abre um grupo do menu.'],
+    ['html:not([data-lv]) aside.list', 'Menu', 'Pessoas, grupos e funções. Toque num título para recolher.'],
+    ['html:not([data-lv]) aside.panel', 'Painel', 'Tarefas, calendário e resumo do paciente em foco.'],
+    // cabeçalho
+    ['.lvb[data-a=lvsay]', 'Ouvir', 'Lê a tela em voz alta.'],
+    ['.lvb[data-a=lvacc]', 'Acessibilidade', 'Texto maior, alto contraste e parar animações.'],
+    ['.lvb[data-a=lvhome],.lvb[data-a=lvback]', 'Voltar', 'Volta sem perder o que foi registrado.']
+  ];
+  let steps = null, i = 0, shown = false, raf = 0, key = '', from = null;
+  const vis = el => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); return r.width > 8 && r.height > 8 && getComputedStyle(el).visibility !== 'hidden'; };
+  const find = s => { try { return [...document.querySelectorAll(s)].find(vis) || null; } catch { return null; } };
+  const txt = x => typeof x === 'function' ? x() : x;
+  function daTela() {
+    const l = P.filter(p => find(p[0])).map(([sel, t, x]) => ({ sel, t: txt(t), x: txt(x) })), h = find('.chat .tb h2'), d = typeof S !== 'undefined' && typeof HDESC !== 'undefined' && HDESC[S.view];
+    if (h && d && !['psi', 'psitalk', 'chat'].includes(S.view)) l.unshift({ sel: '.chat .tb h2', t: h.textContent.trim(), x: d + '.' });
+    return l;
   }
-  function paneRects(r) {
-    const W = innerWidth, H = innerHeight; if (!r) return [[0, 0, W, H], null, null, null];
-    const x1 = Math.max(0, r.left - pad), y1 = Math.max(0, r.top - pad), x2 = Math.min(W, r.right + pad), y2 = Math.min(H, r.bottom + pad);
-    return [[0, 0, W, y1], [0, y2, W, H - y2], [0, y1, x1, y2 - y1], [x2, y1, W - x2, y2 - y1]];
-  }
-  function place(r) {
-    const W = innerWidth, H = innerHeight, bw = box.offsetWidth, bh = box.offsetHeight, m = 14, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-    box.style.right = box.style.bottom = 'auto';
-    if (r) {
-      const t = { x1: r.left - pad, y1: r.top - pad, x2: r.right + pad, y2: r.bottom + pad }, opts = [
-        [t.x2 + m, clamp(t.y1, 8, H - bh - 8), t.x2 + m + bw <= W - 8], [t.x1 - m - bw, clamp(t.y1, 8, H - bh - 8), t.x1 - m - bw >= 8],
-        [clamp(t.x1, 8, W - bw - 8), t.y2 + m, t.y2 + m + bh <= H - 8], [clamp(t.x1, 8, W - bw - 8), t.y1 - m - bh, t.y1 - m - bh >= 8]];
-      const ok = opts.find(o => o[2]); if (ok) { box.style.left = ok[0] + 'px'; box.style.top = ok[1] + 'px'; return; }
-      const cx = (r.left + r.right) / 2; box.style.left = (cx > W / 2 ? 12 : W - bw - 12) + 'px'; box.style.top = Math.max(8, H - bh - 12) + 'px'; return;
-    }
-    box.style.left = (side === 'l' ? 12 : Math.max(8, W - bw - 12)) + 'px'; box.style.top = Math.max(8, H - bh - 12) + 'px';
-  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v));
   function layout() {
-    raf = 0; if (!shown || !cfg) return; const s = cfg.steps[i], el = target(s.sel), r = el ? el.getBoundingClientRect() : null;
-    const rects = paneRects(r); panes.forEach((p, k) => { const q = rects[k]; p.hidden = !q || q[2] <= 0 || q[3] <= 0; if (q) { p.style.left = q[0] + 'px'; p.style.top = q[1] + 'px'; p.style.width = q[2] + 'px'; p.style.height = q[3] + 'px'; } p.classList.toggle('nob', !r); });
-    ring.hidden = !r; if (r) { ring.style.left = r.left - pad + 'px'; ring.style.top = r.top - pad + 'px'; ring.style.width = r.width + pad * 2 + 'px'; ring.style.height = r.height + pad * 2 + 'px'; }
-    place(r);
+    raf = 0; if (!shown) return; if (V() !== key) return close(); const el = find(steps[i].sel); if (!el) return close();
+    const W = innerWidth, H = innerHeight, q = el.getBoundingClientRect(), g = 6, r = { l: clamp(q.left - g, 3, W), t: clamp(q.top - g, 3, H), r: clamp(q.right + g, 0, W - 3), b: clamp(q.bottom + g, 0, H - 3) };
+    [[0, 0, W, r.t], [0, r.b, W, H - r.b], [0, r.t, r.l, r.b - r.t], [r.r, r.t, W - r.r, r.b - r.t]].forEach((a, k) => { const p = panes[k]; p.hidden = a[2] <= 0 || a[3] <= 0; p.style.cssText = `left:${a[0]}px;top:${a[1]}px;width:${a[2]}px;height:${a[3]}px`; });
+    ring.style.cssText = `left:${r.l}px;top:${r.t}px;width:${r.r - r.l}px;height:${r.b - r.t}px`;
+    const bw = box.offsetWidth, bh = box.offsetHeight, m = 30, cx = (r.l + r.r) / 2, cy = (r.t + r.b) / 2; let x, y, lado;
+    if (H - r.b >= bh + m + 14) { lado = 'b'; x = cx - bw / 2; y = r.b + m; } else if (r.t >= bh + m + 8) { lado = 't'; x = cx - bw / 2; y = r.t - m - bh; }
+    else if (W - r.r >= bw + m + 14) { lado = 'r'; x = r.r + m; y = cy - bh / 2; } else if (r.l >= bw + m + 8) { lado = 'l'; x = r.l - m - bw; y = cy - bh / 2; }
+    else { lado = 'b'; x = cx - bw / 2; y = H - bh - 18; }   // o item ocupa a tela: o balão fica embaixo e aponta para dentro dele
+    x = clamp(x, 12, W - bw - 18); y = clamp(y, 8, H - bh - 14); box.style.left = x + 'px'; box.style.top = y + 'px';
+    const k = 13, z = 1.5, d = H - r.b >= bh + m + 14 ? 0 : 1; let p;
+    if (lado === 'b' || lado === 't') { const bx = clamp(cx, x + 44, x + bw - 44), tx = clamp(cx, bx - 40, bx + 40), by = lado === 'b' ? y + z : y + bh - z, ty = lado === 't' ? r.b && r.t - 1 : d ? y - 26 : r.b + 1, my = (by + ty) / 2; p = `M${bx - k} ${by}Q${bx - k / 2} ${my} ${tx} ${ty}Q${bx + k / 1.4} ${my} ${bx + k} ${by}`; }
+    else { const by = clamp(cy, y + 40, y + bh - 40), ty = clamp(cy, by - 40, by + 40), bx = lado === 'r' ? x + z : x + bw - z, tx = lado === 'r' ? r.r + 1 : r.l - 1, mx = (bx + tx) / 2; p = `M${bx} ${by - k}Q${mx} ${by - k / 2} ${tx} ${ty}Q${mx} ${by + k / 1.4} ${bx} ${by + k}`; }
+    tp.setAttribute('d', p);
   }
-  const queue = () => { if (!raf) raf = requestAnimationFrame(layout); };
-  function draw() {
-    if (!cfg) return; const s = cfg.steps[i], n = cfg.steps.length;
-    fab.style.display = !shown && cfg.fab ? 'flex' : 'none';
-    for (const p of panes) p.hidden = !shown; ring.hidden = !shown; box.hidden = !shown; if (!shown) { clearTimeout(outT); return; }
-    const hint = outside ? '<div class="hint" role="status">Clique mais uma vez fora da caixa para sair do guia.</div>' : '';
-    box.innerHTML = `<div class="th" data-hg="toggle" role="button" tabindex="0" aria-expanded="${open}"><b>${E(cfg.title || 'Guia')} · etapa ${i + 1} de ${n}</b><button data-hg="close" aria-label="Fechar o guia" title="Fechar o guia (Alt+G reabre)">×</button></div><div class="pg"><i style="width:${(i + 1) / n * 100}%"></i></div>${hint}${open ? `<div class="bd" aria-live="polite"><div class="why">${s.why || ''}</div><h2>${E(s.t)}</h2><p>${s.x || ''}</p>${s.e && s.e.length ? `<b>Experimente</b><ul>${s.e.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div><div class="nv"><button data-hg="prev" ${i ? '' : 'disabled'}>Anterior</button><span class="sp"></span>${s.go && cfg.reopen ? '<button data-hg="reopen" title="Abrir a tela desta etapa de novo">Reabrir tela</button>' : ''}<button class="pri" data-hg="${i < n - 1 ? 'next' : 'close'}">${i < n - 1 ? 'Próximo' : 'Concluir'}</button></div>${n > 3 ? `<div class="bd" style="padding-top:0"><select data-hg="sel" aria-label="Ir para a etapa">${cfg.steps.map((x, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${E(x.t)}</option>`).join('')}</select></div>` : ''}` : ''}`;
-    queue();
+  const queue = () => { if (shown && !raf) raf = requestAnimationFrame(layout); };
+  function go(n) {
+    if (!steps) return; const dir = n < i ? -1 : 1; i = clamp(n, 0, steps.length - 1); while (!find(steps[i].sel) && steps[i + dir]) i += dir; const s = steps[i], el = find(s.sel); if (!el) return close();
+    const r = el.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 200) el.scrollIntoView({ block: r.height > innerHeight * .5 ? 'start' : 'center', inline: 'nearest' });
+    ring.hidden = box.hidden = false; tail.removeAttribute('hidden');
+    box.innerHTML = `<h2 id="hbt">${E(s.t)}</h2><p aria-live="polite">${E(s.x)}</p><button class="hx" data-hg="close" aria-label="Fechar a explicação">×</button><div class="hn"><span>${steps.length > 1 ? `${i + 1} de ${steps.length}` : ''}</span>${i ? '<button data-hg="prev">Voltar</button>' : ''}<button class="pri" data-hg="${i < steps.length - 1 ? 'next' : 'close'}">${i < steps.length - 1 ? 'Próximo' : 'Entendi'}</button></div>`;
+    box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); layout(); if (shown) box.querySelector('.pri').focus({ preventScroll: true });
   }
-  async function go(n) {
-    if (!cfg) return; i = Math.max(0, Math.min(cfg.steps.length - 1, n)); side = cfg.steps[i].side || side; outside = 0; shown = true; draw();
-    try { if (cfg.steps[i].go) await cfg.steps[i].go(); } catch (e) { console.error(e); }
-    await new Promise(r => setTimeout(r, 60)); const el = target(cfg.steps[i].sel); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    draw(); const nb = box.querySelector('.pri'); if (nb) nb.focus({ preventScroll: true });
-  }
-  function close() { shown = false; outside = 0; draw(); if (cfg && cfg.fab) fab.focus({ preventScroll: true }); if (cfg && cfg.onclose) cfg.onclose(); }
-  function reopen() { if (!cfg) return; shown = true; outside = 0; draw(); const nb = box.querySelector('.pri'); if (nb) nb.focus({ preventScroll: true }); }
-  // Dois cliques fora (fora da caixa e fora da área em foco) encerram o guia.
-  for (const p of panes) p.addEventListener('click', () => {
-    outside++; clearTimeout(outT); if (outside >= 2) return close(); draw(); outT = setTimeout(() => { outside = 0; draw(); }, 5000);
-  });
-  box.addEventListener('click', e => {
-    const t = e.target.closest('[data-hg]'); outside = 0; if (!t) return; const a = t.dataset.hg;
-    if (a === 'toggle' && !e.target.closest('button')) { open = !open; draw(); return; }
-    if (a === 'close') return close(); if (a === 'prev') go(i - 1); if (a === 'next') go(i + 1); if (a === 'reopen') go(i);
-  });
-  box.addEventListener('change', e => { if (e.target.dataset.hg === 'sel') go(+e.target.value); });
-  box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.hg === 'toggle') { open = !open; draw(); } });
-  fab.addEventListener('click', () => reopen());
+  function close() { if (!shown) return; shown = false; cancelAnimationFrame(raf); raf = 0; for (const p of panes) p.hidden = true; ring.hidden = box.hidden = true; tail.setAttribute('hidden', ''); if (from && from.isConnected && box.contains(document.activeElement)) from.focus({ preventScroll: true }); }
+  function open() { close(); steps = daTela(); if (!steps.length) return; from = document.activeElement; key = V(); shown = true; i = 0; go(0); }
+  // qualquer clique fora fecha; sobre a sombra ele não passa adiante, no item em evidência passa
+  document.addEventListener('click', e => { if (!shown || box.contains(e.target)) return; if (panes.includes(e.target)) { e.preventDefault(); e.stopPropagation(); } close(); }, true);
+  box.addEventListener('click', e => { const t = e.target.closest('[data-hg]'); if (!t) return; const a = t.dataset.hg; if (a === 'close') close(); else go(a === 'next' ? i + 1 : i - 1); });
   document.addEventListener('keydown', e => {
-    if (e.altKey && (e.key === 'g' || e.key === 'G')) { shown ? close() : (cfg ? reopen() : HELP.runApp()); }
-    if (!shown) return; if (e.key === 'Escape') close(); if (e.altKey && e.key === 'ArrowRight') go(i + 1); if (e.altKey && e.key === 'ArrowLeft') go(i - 1);
-  });
+    if (e.altKey && (e.key === 'g' || e.key === 'G')) { e.preventDefault(); return shown ? close() : open(); }
+    if (!shown) return; if (e.key === 'Escape') { e.stopPropagation(); return close(); }
+    if (e.key === 'Tab') { const b = [...box.querySelectorAll('button')], k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); }
+  }, true);
   addEventListener('resize', queue); document.addEventListener('scroll', queue, true);
-  new MutationObserver(() => { if (shown) queue(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
-
-  const app = () => {
-    const mob = innerWidth < 900, openList = () => { if (typeof S !== 'undefined' && mob && S.me) { S.lo = true; render(); } };
-    return [
-      { t: 'Bem-vindo ao psi.talk', why: 'Visão geral', x: 'Este guia mostra, uma área por vez, onde ficam as principais funções. Na tela, apenas a área explicada fica nítida e clicável. <b>Clique duas vezes fora da caixa para sair</b>; o botão <b>?</b> do menu abre o guia de novo quando você precisar.', e: ['Use Próximo e Anterior para andar pelas áreas.'] },
-      { t: 'Seções do menu', sel: ['.rail', '.rail2'], why: 'Barra de ícones', x: 'Cada ícone abre um grupo no menu: <b>Usuários, Gestão, Canais internos, Relatórios e Conta</b>.', e: ['Clique em um ícone para trocar os blocos ao lado.'], go: openList },
-      { t: 'Blocos como caixa de e-mail', sel: ['aside.list .bk', 'aside.list'], why: 'Menu lateral', x: 'Os tópicos aparecem em <b>blocos coloridos</b> que você recolhe ou expande, como as pastas de uma caixa de e-mail. Em Usuários, veja quem está <b>online</b>; você também cria grupos e arrasta pessoas entre eles.', e: ['Recolha um bloco no título.', 'Use “Recolher tudo” para deixar só os títulos.'], go: openList },
-      { t: 'Área de trabalho', sel: ['section.chat'], why: 'Centro da tela', x: 'Aqui ficam a conversa, a agenda, o mapa de relações, as anotações e as demais telas escolhidas no menu.', e: ['Abra “Agenda Visual” em Gestão.'] },
-      { t: 'Painel, tarefas e calendário', sel: ['aside.panel'], why: 'Lado direito', x: 'O painel mostra o <b>calendário de tarefas</b> em post-its, as pendências de hoje (com destaque para o paciente em foco) e o resumo de evolução. Você pode minimizar ou ampliar o calendário.', e: ['Clique em um dia para ver as tarefas dele.', 'Marque uma tarefa como feita no quadradinho.'], go: () => { if (typeof S !== 'undefined' && S.np) { S.np = false; render(); } } },
-      { t: 'Mapa de relações', sel: ['#g3', 'aside.list'], why: 'Relatórios', x: 'O mapa liga equipe, pacientes, consultas e terapias. A <b>legenda</b> explica cores e tipos de linha, e ao clicar em um item aparece o detalhe, que você pode <b>salvar nas anotações</b>.', e: ['Em Relatórios, abra “Relações (3D)”.'], go: async () => { if (typeof A !== 'undefined' && typeof S !== 'undefined' && S.me && S.me.role !== 'paciente') { await A.view('grafo'); } } },
-      { t: 'Ajuda sempre à mão', sel: ['.helpbtn'], why: 'Para voltar aqui', x: 'O botão <b>?</b> no topo do menu reabre este guia a qualquer momento (atalho: Alt+G).', e: [] }
-    ];
-  };
-  window.HELP = {
-    run(steps, o = {}) { cfg = { steps, title: o.title || 'Guia', fab: o.fab !== false, reopen: !!o.reopen, onclose: o.onclose }; i = 0; open = true; shown = true; go(o.start || 0); },
-    runApp() { this.run(app(), { title: 'Ajuda', fab: false }); },
-    open() { cfg ? reopen() : this.runApp(); }, close, go, get active() { return shown; }
-  };
+  new MutationObserver(l => { if (shown && l.some(m => !box.contains(m.target) && m.target !== ring && m.target !== tp && !panes.includes(m.target))) queue(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+  window.HELP = { open, close, go, runApp: open, get active() { return shown; }, get steps() { return steps; } };
 })();
