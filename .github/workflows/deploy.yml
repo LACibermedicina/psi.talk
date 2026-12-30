@@ -1,0 +1,61 @@
+# Leva o psi.talk para a VPS quando o CI passa na main (ou à mão: Actions > deploy > Run workflow).
+# Segredo necessário (Settings > Secrets and variables > Actions): VPS_SSH_KEY, a mesma chave usada pelo appet. Sem ele, nada roda.
+# Segredos opcionais: VPS_KNOWN_HOSTS (linha do ssh-keyscan, fixa a identidade da VPS) e M3D_ENV_COMUM (substitui /etc/m3d/comum.env de TODOS os apps).
+# Variáveis opcionais: VPS_HOST, VPS_USER, VPS_PORT, VPS_DIR, DOMINIO, EMAIL_CERT.
+name: deploy
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+concurrency: {group: deploy-vps, cancel-in-progress: false}
+permissions: {contents: read}
+env:
+  HOST: ${{ vars.VPS_HOST || '159.223.22.82' }}
+  USUARIO: ${{ vars.VPS_USER || 'root' }}
+  PORTA_SSH: ${{ vars.VPS_PORT || '22' }}
+  PASTA: ${{ vars.VPS_DIR || '/opt/psi.talk' }}
+  DOMINIO: ${{ vars.DOMINIO || 'psi.talk.m3d.pro' }}
+  EMAIL_CERT: ${{ vars.EMAIL_CERT || '' }}
+jobs:
+  vps:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Conferir segredo
+        id: chk
+        env: {KEY: "${{ secrets.VPS_SSH_KEY }}"}
+        run: |
+          if [ -z "$KEY" ]; then echo "::notice::VPS_SSH_KEY não configurado: implantação ignorada."; echo "go=no" >> "$GITHUB_OUTPUT"; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.chk.outputs.go == 'yes'
+        with: {ref: "${{ github.event.workflow_run.head_sha || github.sha }}", persist-credentials: false}
+      - name: Preparar SSH
+        if: steps.chk.outputs.go == 'yes'
+        env: {KEY: "${{ secrets.VPS_SSH_KEY }}", CONHECIDOS: "${{ secrets.VPS_KNOWN_HOSTS }}"}
+        run: |
+          install -m 700 -d ~/.ssh; printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/vps; chmod 600 ~/.ssh/vps
+          if [ -n "$CONHECIDOS" ]; then printf '%s\n' "$CONHECIDOS" > ~/.ssh/known_hosts; else ssh-keyscan -T 15 -p "$PORTA_SSH" "$HOST" > ~/.ssh/known_hosts 2>/dev/null || true; fi
+          [ -s ~/.ssh/known_hosts ] || { echo "::error::A VPS $HOST não respondeu na porta SSH $PORTA_SSH."; exit 1; }
+          echo "SSH=ssh -i $HOME/.ssh/vps -o IdentitiesOnly=yes -o ServerAliveInterval=30 -p $PORTA_SSH $USUARIO@$HOST" >> "$GITHUB_ENV"
+          if [ "$USUARIO" = root ]; then echo "SUDO=" >> "$GITHUB_ENV"; else echo "SUDO=sudo -n" >> "$GITHUB_ENV"; fi
+      - name: Copiar o código
+        if: steps.chk.outputs.go == 'yes'
+        run: |
+          $SSH "$SUDO mkdir -p '$PASTA' && (command -v rsync >/dev/null || ($SUDO apt-get update -qq && $SUDO apt-get install -y -qq rsync))"
+          rsync -az --delete --rsync-path="$SUDO rsync" --exclude '.git/' --exclude '.env' --exclude 'node_modules/' --exclude 'data/' --exclude 'models/' --exclude 'config/usuarios.json' --exclude 'public/vendor/' \
+            -e "ssh -i $HOME/.ssh/vps -o IdentitiesOnly=yes -p $PORTA_SSH" ./ "$USUARIO@$HOST:$PASTA/"
+      - name: Credenciais comuns (se M3D_ENV_COMUM existir)
+        if: steps.chk.outputs.go == 'yes'
+        env: {M3D_ENV_COMUM: "${{ secrets.M3D_ENV_COMUM }}"}
+        run: |
+          if [ -n "$M3D_ENV_COMUM" ]; then
+            F=$($SSH "umask 077; mktemp"); printf '%s\n' "$M3D_ENV_COMUM" | $SSH "cat > '$F'"; echo "COMUM=--env-comum $F" >> "$GITHUB_ENV"
+          fi
+      - name: Instalar ou atualizar, proxy reverso e HTTPS
+        if: steps.chk.outputs.go == 'yes'
+        run: |
+          EXTRA=""; [ -z "$EMAIL_CERT" ] || EXTRA="--email $EMAIL_CERT"
+          $SSH "cd '$PASTA' && $SUDO bash deploy/psitalk-preparar.sh --dominio '$DOMINIO' $EXTRA ${COMUM:-}"

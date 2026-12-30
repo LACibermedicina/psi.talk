@@ -1,0 +1,33 @@
+# psi.talk: gerado por deploy/psitalk-preparar.sh a partir deste modelo.
+[Unit]
+Description=psi.talk (Node.js)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=psitalk
+Group=psitalk
+WorkingDirectory=__DIR__
+Environment=NODE_ENV=production
+# banco, chaves, porta e endereço ficam em /var/lib/psi-talk/config.env (0600)
+Environment=DATA_DIR=/var/lib/psi-talk
+# credenciais comuns dos apps m3d.pro (m3d-env): o systemd entrega uma cópia só a este serviço
+LoadCredential=comum.env:/etc/m3d/comum.env
+ExecStart=/usr/bin/env node src/server.js
+Restart=always
+RestartSec=3
+MemoryMax=1G
+TasksMax=512
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StateDirectory=psi-talk
+StateDirectoryMode=0700
+LockPersonality=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

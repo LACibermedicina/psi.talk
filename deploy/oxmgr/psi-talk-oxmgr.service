@@ -1,0 +1,37 @@
+# /etc/systemd/system/psi-talk.service — isola o sistema do resto do servidor (usuário próprio, limites de CPU/memória, sistema de arquivos protegido).
+[Unit]
+Description=psi.talk (Oxmgr: web + worker)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=psitalk
+Group=psitalk
+WorkingDirectory=/opt/psi-talk
+Environment=NODE_ENV=production
+Environment=DATA_DIR=/var/lib/psi-talk
+EnvironmentFile=-/etc/psi-talk/env
+ExecStart=/usr/bin/env oxmgr runtime /opt/psi-talk/deploy/oxmgr/oxfile.toml
+Restart=on-failure
+RestartSec=5
+# Limites: o sistema nunca toma o servidor inteiro
+MemoryMax=1G
+MemoryHigh=900M
+CPUQuota=200%
+TasksMax=512
+# Endurecimento
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/psi-talk
+StateDirectory=psi-talk
+StateDirectoryMode=0700
+LockPersonality=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+# A porta 3000 fica só no servidor; publique com Caddy/Nginx na frente (veja Caddyfile).
+
+[Install]
+WantedBy=multi-user.target
