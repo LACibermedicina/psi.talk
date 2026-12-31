@@ -45,4 +45,4 @@ python3 scripts/demo-mental.py    # refaz demo/index.html
 | `deploy/` | Instalação na VPS |
 | `demo/` | Demonstração em um arquivo |
 
-Outros documentos: [manual do usuário](docs/MANUAL_USUARIO.md), [manual técnico](docs/MANUAL_TECNICO.md) e [referência da base clínica](docs/REFERENCIA_BASE.md).
+Outros documentos: [manual do usuário em PDF](docs/psi-talk-manual-do-usuario.pdf), [manual da visão completa](docs/MANUAL_USUARIO.md), [manual técnico](docs/MANUAL_TECNICO.md) e [referência da base clínica](docs/REFERENCIA_BASE.md).

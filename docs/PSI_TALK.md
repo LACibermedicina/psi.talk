@@ -15,7 +15,7 @@ O início mostra a caixa central, as pessoas (quem precisa de atenção vem prim
 Ao tocar numa pessoa, a cena diz o próximo passo: avaliação de segurança pendente, plano que falta, escala com mais de duas semanas ou, se está em dia, contar o caso. Escalas, avaliação de segurança e plano ficam nessa mesma tela, com um só **Salvar tudo**. O próximo passo é um lembrete por regras fixas; não calcula risco. Conversa e prontuário voltam sempre para a tela da pessoa.
 
 ## Do relato à conduta
-1. O médico fala ou digita, e confirma a cada caso que pode usar a IA.
+1. O médico fala ou digita, depois de autorizar o uso de IA. A autorização é dada uma vez e pode ser retirada em **Ajustes > Uso de inteligência artificial**.
 2. Nomes, telefones, documentos e e-mails são retirados antes do envio. A retirada é automática e pode falhar.
 3. O relato vira campos, que o médico confere. O que falta é perguntado uma coisa por vez.
 4. Um modelo escreve o rascunho e outro, de provedor diferente quando houver, faz a segunda leitura.

@@ -14,10 +14,12 @@
   const _d = typeof dskCard === 'function' ? dskCard : null;
   if (_d) dskCard = function () {
     const on = !!(S.me && S.me.auto_translate);
-    return `<div class="cd dtt" style="margin-top:12px"><h3>${ES('Tradução automática com IA')}</h3><p class="mu">${ES('Traduz sozinha, para o seu idioma, as mensagens que você recebe em outro idioma. O original continua visível e o texto das mensagens é enviado ao provedor de IA configurado, por isso exige o seu consentimento para uso de IA.')}</p><label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-i="autotr" ${on ? 'checked' : ''}> ${ES('Traduzir mensagens recebidas automaticamente')}</label></div>` + _d();
+    return `<div class="cd dtt" style="margin-top:12px"><h3>${ES('Uso de inteligência artificial')}</h3><p class="mu">${ES('Autoriza enviar textos e áudios seus aos provedores de IA configurados. Você pode retirar a autorização quando quiser: as funções com IA param e o que já foi registrado continua.')}</p><label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-i="iaok" ${S.me && S.me.ai_consent ? 'checked' : ''}> ${ES('Autorizo o uso de IA')}</label></div>` + `<div class="cd dtt" style="margin-top:12px"><h3>${ES('Tradução automática com IA')}</h3><p class="mu">${ES('Traduz sozinha, para o seu idioma, as mensagens que você recebe em outro idioma. O original continua visível e o texto das mensagens é enviado ao provedor de IA configurado, por isso exige o seu consentimento para uso de IA.')}</p><label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-i="autotr" ${on ? 'checked' : ''}> ${ES('Traduzir mensagens recebidas automaticamente')}</label></div>` + _d();
   };
   document.addEventListener('change', e => {
-    const t = e.target; if (!t.dataset || t.dataset.i !== 'autotr') return;
+    const t = e.target; if (!t.dataset) return;
+    if (t.dataset.i === 'iaok') return void run(async () => { await api('/me/consent', { m: 'PATCH', b: { aiConsent: t.checked } }); S.me.ai_consent = t.checked; if (window.PSITALK) await PSITALK.recarregar(); if (!t.checked && S.me.auto_translate) { await api('/me/auto-translate', { m: 'PATCH', b: { on: false } }); S.me.auto_translate = false; } toast(t.checked ? 'Uso de IA autorizado' : 'Autorização retirada'); render(); });
+    if (t.dataset.i !== 'autotr') return;
     run(async () => {
       if (t.checked && !S.me.ai_consent) { if (!confirm('Autorizo o uso de IA para traduzir as mensagens que recebo (o texto será enviado ao provedor de IA configurado).')) { t.checked = false; return; } await api('/me/consent', { m: 'PATCH', b: { aiConsent: true } }); S.me.ai_consent = true; }
       await api('/me/auto-translate', { m: 'PATCH', b: { on: t.checked } }); S.me.auto_translate = t.checked; off = 0; toast(t.checked ? 'Tradução automática ligada' : 'Tradução automática desligada'); render();

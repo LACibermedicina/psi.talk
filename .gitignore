@@ -10,3 +10,4 @@ public/vendor/agora.js
 data/
 *.bak-*
 package-lock.json
+capturas/
