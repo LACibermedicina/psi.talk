@@ -18,7 +18,7 @@ cd /opt/psi.talk && bash deploy/psitalk-preparar.sh
 Opções do script: `--porta 7100`, `--dominio`, `--email` (Let's Encrypt), `--banco postgresql://…` (para usar um banco externo).
 
 ## 3. Credenciais do appet
-O psi.talk lê `/etc/m3d/comum.env`. Se ainda estiver vazio:
+O psi.talk lê `/etc/m3d/comum.env`. Se estiver vazio e o appet estiver em `/opt/appet`, o script importa as chaves dele. Para fazer à mão:
 ```
 m3d-env importar /opt/appet/server/.env
 systemctl restart psi-talk

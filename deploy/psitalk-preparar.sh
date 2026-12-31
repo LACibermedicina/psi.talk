@@ -86,6 +86,9 @@ NOVA=0
 chown "$USUARIO:$USUARIO" "$CFG"; chmod 600 "$CFG"
 install -m 755 deploy/m3d-env.sh /usr/local/bin/m3d-env
 if [ -n "$ENV_COMUM" ] && [ -f "$ENV_COMUM" ]; then /usr/local/bin/m3d-env carregar "$ENV_COMUM" >/dev/null && ok "Credenciais comuns atualizadas"; rm -f "$ENV_COMUM"; fi
+contar(){ /usr/local/bin/m3d-env | grep -cE '^  [A-Z]' || true; }
+# arquivo comum vazio e appet nesta VPS: copia as chaves comuns do .env dele (o .env do appet não é alterado)
+if [ "$(contar)" = 0 ] && [ -r /opt/appet/server/.env ]; then /usr/local/bin/m3d-env importar /opt/appet/server/.env || av "Não consegui importar as credenciais do appet."; fi
 N="$(/usr/local/bin/m3d-env | grep -cE '^  [A-Z]' || true)"
 if [ "$N" -gt 0 ]; then ok "Credenciais comuns m3d: $N chaves"; else av "/etc/m3d/comum.env está vazio. Para usar as credenciais do appet: m3d-env importar /opt/appet/server/.env && systemctl restart psi-talk"; fi
 
