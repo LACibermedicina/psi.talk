@@ -21,6 +21,7 @@ test('segredos nunca versionados no k8s', () => { const k = rd('deploy/k8s/kusto
 test('psi.talk: porta acima de 1000, só local, HTTPS obrigatório e credenciais fora do código', () => {
   const p = rd('deploy/psitalk-preparar.sh'), u = rd('deploy/psi-talk.service'), w = rd('.github/workflows/deploy.yml');
   assert.match(p, /PORTA=7100/); assert.match(p, /-gt 1000/); assert.match(p, /gravar HOST 127\.0\.0\.1/); assert.match(p, /return 503/); assert.match(p, /X-Forwarded-For \\\$remote_addr/);
+  assert.match(p, /\/root\/\*\|\/home\/\*\) return 1/, 'Node do nvm não serve ao serviço');
   assert.match(u, /LoadCredential=comum\.env:\/etc\/m3d\/comum\.env/); assert.match(u, /User=psitalk/);
   assert.match(w, /psi\.talk\.m3d\.pro/); assert.match(w, /VPS_SSH_KEY não configurado/);
 });

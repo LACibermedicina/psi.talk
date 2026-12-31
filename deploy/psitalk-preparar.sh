@@ -31,23 +31,25 @@ IP_DNS="$({ getent ahostsv4 "$DOMINIO" 2>/dev/null || true; } | awk 'NR==1{print
 DNS_OK=0; if [ -n "$IP_DNS" ] && [ "$IP_DNS" = "$IP_VPS" ]; then DNS_OK=1; ok "$DOMINIO -> $IP_VPS"; else av "$DOMINIO resolve para '${IP_DNS:-nada}'; esta VPS é $IP_VPS. O HTTPS sai quando o registro A apontar para cá."; fi
 
 titulo "Node.js"
-if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
-  # Outros apps podem depender do Node do sistema: só instala se não houver nenhum.
-  if command -v node >/dev/null; then
-    NODE_DIR=/opt/psi-talk-node
-    if [ ! -x "$NODE_DIR/bin/node" ]; then
-      case "$(uname -m)" in x86_64) A=x64 ;; aarch64) A=arm64 ;; *) erro "Arquitetura sem Node pronto: $(uname -m)"; exit 1 ;; esac
-      T="$(mktemp -d)"; B=https://nodejs.org/dist/latest-v22.x
-      curl -fsSL "$B/SHASUMS256.txt" -o "$T/SOMAS"; N="$(awk -v a="linux-$A.tar.gz" 'index($2,a){print $2;exit}' "$T/SOMAS")"
-      curl -fsSL "$B/$N" -o "$T/$N"; (cd "$T" && grep " $N\$" SOMAS | sha256sum -c --quiet -)
-      mkdir -p "$NODE_DIR"; tar -xzf "$T/$N" -C "$NODE_DIR" --strip-components=1; rm -rf "$T"
-    fi
-    export PATH="$NODE_DIR/bin:$PATH"; av "O Node do sistema é antigo e foi mantido para os outros apps; o psi.talk usa o próprio."
-  else curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null; apt_instalar nodejs; fi
+# O serviço roda sem acesso a /root e /home, então um Node do nvm não serve para ele.
+serve(){ local p; p="$(readlink -f "$1" 2>/dev/null)" || return 1; [ -x "$p" ] || return 1; case "$p" in /root/*|/home/*) return 1 ;; esac; [ "$("$p" -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)" -ge 22 ] && [ -e "$(dirname "$1")/npm" ]; }
+NODE_DIR=/opt/psi-talk-node; NODE=""
+for c in "$NODE_DIR/bin/node" /usr/bin/node /usr/local/bin/node "$(command -v node || true)"; do if [ -n "$c" ] && serve "$c"; then NODE="$c"; break; fi; done
+if [ -z "$NODE" ]; then
+  av "Instalando um Node 22 só para o psi.talk em $NODE_DIR (o dos outros apps não muda)…"
+  case "$(uname -m)" in x86_64) A=x64 ;; aarch64) A=arm64 ;; *) erro "Arquitetura sem Node pronto: $(uname -m)"; exit 1 ;; esac
+  T="$(mktemp -d)"; B="${NODE_ESPELHO:-https://nodejs.org/dist/latest-v22.x}"
+  curl -fsSL "$B/SHASUMS256.txt" -o "$T/SOMAS"; N="$(awk -v a="linux-$A.tar.gz" 'index($2,a){print $2;exit}' "$T/SOMAS")"
+  [ -n "$N" ] || { erro "Não encontrei o Node 22 em $B"; exit 1; }
+  curl -fsSL "$B/$N" -o "$T/$N"; (cd "$T" && grep " $N\$" SOMAS | sha256sum -c --quiet -)
+  rm -rf "$NODE_DIR"; mkdir -p "$NODE_DIR"; tar -xzf "$T/$N" -C "$NODE_DIR" --strip-components=1 --no-same-owner; chmod -R go=rX "$NODE_DIR"; rm -rf "$T"
+  NODE="$NODE_DIR/bin/node"
 fi
-NODE="$(command -v node)"; ok "Node $("$NODE" -v) em $NODE"
+export PATH="$(dirname "$NODE"):$PATH"
+ok "Node $("$NODE" -v) em $NODE"
 id "$USUARIO" >/dev/null 2>&1 || useradd --system --home-dir "$DADOS" --shell /usr/sbin/nologin "$USUARIO"
 install -d -m 700 -o "$USUARIO" -g "$USUARIO" "$DADOS"
+setpriv --reuid "$USUARIO" --regid "$USUARIO" --clear-groups "$NODE" -v >/dev/null || { erro "O usuário $USUARIO não consegue executar $NODE"; exit 1; }
 
 titulo "Porta, banco e chaves"
 [ -f "$CFG" ] || install -m 600 -o "$USUARIO" -g "$USUARIO" /dev/null "$CFG"
@@ -98,7 +100,7 @@ chown -R root:root "$APP_DIR"; chmod -R u=rwX,go=rX "$APP_DIR"   # o serviço s�
 VS="$(systemctl --version | awk 'NR==1{print int($2)}')"
 sed -e "s#__DIR__#$APP_DIR#g" -e "s#^ExecStart=/usr/bin/env node#ExecStart=$NODE#" deploy/psi-talk.service > /etc/systemd/system/psi-talk.service
 [ "$VS" -ge 247 ] || sed -i 's#^LoadCredential=.*#EnvironmentFile=-/etc/m3d/comum.env#' /etc/systemd/system/psi-talk.service
-systemctl daemon-reload; systemctl enable psi-talk >/dev/null 2>&1; systemctl restart psi-talk
+systemctl daemon-reload; systemctl reset-failed psi-talk >/dev/null 2>&1 || true; systemctl enable psi-talk >/dev/null 2>&1; systemctl restart psi-talk
 SAUDE=0; for _ in $(seq 1 45); do if curl -fsS --max-time 3 "http://127.0.0.1:$PORTA/api/health" >/dev/null 2>&1; then SAUDE=1; break; fi; sleep 2; done
 [ "$SAUDE" = 1 ] || { erro "O app não respondeu em 127.0.0.1:$PORTA"; journalctl -u psi-talk -n 30 --no-pager || true; exit 1; }
 ok "App responde em 127.0.0.1:$PORTA"
