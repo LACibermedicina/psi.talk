@@ -30,6 +30,7 @@
   const P = [
     ['.login form', 'Entrar', 'Use o seu usuário ou e-mail e a senha.'],
     ['.ql', 'Escolha um papel', 'Na demonstração não há senha. Entre como médica, paciente ou administrador e veja a tela de cada um.'],
+    ['.login .flagrow', 'Idioma', 'Toque numa bandeira para trocar o idioma.'],
     ['#psihelp', 'Ajuda agora', 'Funciona sem entrar na conta. Mostra 192 e 188 na hora.'],
     ['.tpf', () => pac() ? 'Conte como você está' : 'Conte aqui', () => pac() ? 'Escreva do seu jeito. Nada é enviado antes de você escolher.' : 'Escreva o caso ou o que quer abrir, como “agenda” ou “prontuário da Sofia”.'],
     ['.tpf .mic', 'Prefere falar?', 'Toque, fale e toque de novo para parar. O texto aparece na caixa para você conferir.'],
